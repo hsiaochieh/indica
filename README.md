@@ -1,0 +1,66 @@
+# Indica
+
+Turn a Raspberry Pi with a small touchscreen into a self-contained astrophotography guiding box:
+
+- **INDI** for all gear, and **PHD2** for autoguiding on the Pi, both from official releases.
+- **NINA and other clients** use the box remotely: PHD2 on port 4400 for guiding, and all INDI gear over ASCOM Alpaca.
+- A **web app** for phones, tablets and laptops: control every INDI device, see PHD2's status and use PHD2's own GUI in the browser. Full PHD2 control in the web app comes in Stage 2.
+- A **console** on the Pi's touchscreen for health checks, Wi-Fi and hotspot, system controls and display settings.
+
+> Status: design phase. Nothing is installable yet.
+
+## Install (planned)
+
+```bash
+curl -sSL https://<owner>.github.io/indica/install.sh | bash
+```
+
+## Supported hardware
+
+| | Supported | Reference setup |
+|---|---|---|
+| Board | Raspberry Pi 4 or 5 (2 GB RAM minimum, 4 GB+ recommended) | Raspberry Pi 5 |
+| OS | Raspberry Pi OS Lite, 64-bit | Raspberry Pi OS Lite (64-bit) |
+| Display | DSI or HDMI touchscreen, 3.5" to 7", used in portrait | [Waveshare 4.3inch DSI LCD](https://www.waveshare.com/4.3inch-DSI-LCD.htm) (800 × 480, capacitive touch) |
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [docs/architecture.md](docs/architecture.md) | Components, services, ports, permissions and data flow |
+| [docs/roadmap.md](docs/roadmap.md) | Stage 1 and Stage 2 milestones, open questions |
+| [docs/install.md](docs/install.md) | Installer design |
+| [docs/tech-stack.md](docs/tech-stack.md) | Languages, UI frameworks and libraries for the web app, console and backend |
+| [docs/console-ui.md](docs/console-ui.md) | Console tabs and screen designs |
+| [docs/phd2.md](docs/phd2.md) | PHD2 in Stage 1: running on the Pi, driven by NINA, set up through its GUI in the browser |
+| [docs/phd2-workarounds.md](docs/phd2-workarounds.md) | Reference for Stage 2: controlling the official PHD2 from a web app, and workarounds for features without an API |
+
+## Repository layout (planned)
+
+```
+apps/
+  web/              Web app (SvelteKit, static build)
+  console/          Console UI (SvelteKit, static build)
+packages/
+  ui/               Shared theme tokens and Svelte components
+  i18n/             Shared translation catalogs
+backend/
+  indica/         Python package
+    web/            Web API: INDI, PHD2 status and desktop proxy, backup
+    console/        Console API: health, network, display, system
+    phd2/           PHD2 JSON-RPC client
+    indi/           INDI client and indiserver manager
+  pyproject.toml
+system/
+  systemd/          Service units
+  polkit/           Permission rules for the console API
+  udev/             Backlight permissions
+installer/
+  install.sh
+packaging/          CI builds of PHD2 and INDI packages (arm64)
+docs/
+```
+
+## License
+
+Indica's own code is licensed under the [Apache License 2.0](LICENSE). PHD2, INDI and the other packages it installs keep their own licenses.

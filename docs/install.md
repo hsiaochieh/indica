@@ -1,0 +1,124 @@
+# Installer
+
+## Usage
+
+```bash
+# Interactive: asks for the display panel and confirms before changing the system
+curl -sSL https://<owner>.github.io/indica/install.sh | bash
+
+# Unattended
+curl -sSL https://<owner>.github.io/indica/install.sh | bash -s -- --panel waveshare-4.3-dsi --yes
+```
+
+Running it again repairs or upgrades an existing install. `indica-uninstall` removes Indica and restores the boot configuration.
+
+(The address is the project's GitHub Pages site; the final name depends on the project name.)
+
+## Hosting
+
+Everything is on GitHub:
+
+| What | Where |
+|---|---|
+| `install.sh` and its checksum | GitHub Pages |
+| apt repository (signed `Release` files and `.deb` packages) | GitHub Pages, published by CI |
+| Release manifests and release notes | GitHub Releases (one per Indica release), copied into the apt repository so the update helper finds them |
+| Source archives | GitHub Releases |
+
+GitHub Pages sites have a size limit (about 1 GB) and a per-file limit (100 MB). Keeping every release for rollback makes the apt repository grow, mostly through INDI driver packages. If it gets close to the limit, prune releases older than a support window, or move the package pool to another static host and keep only the index on Pages.
+
+## Script rules
+
+- The whole script body is inside a `main` function called on the last line, so a partially downloaded script does nothing.
+- Prompts read from `/dev/tty`, because stdin is the script itself when piped.
+- Runs as the invoking user and uses `sudo` only for the steps that need it. Refuses to run as root directly.
+- Idempotent: every step checks the current state first. A log goes to `/var/log/indica-install.log`.
+- Publish a SHA-256 checksum next to `install.sh`, and document the download-inspect-run alternative for users who don't pipe to bash.
+
+## Steps
+
+1. **Preflight**
+   - Board is a Raspberry Pi 4 or 5 (`/proc/device-tree/model`), 64-bit (`aarch64`), the current Raspberry Pi OS Lite release.
+   - At least 2 GB RAM (warn below 4 GB), enough free disk, internet access.
+   - Warn if a desktop environment is installed (it would fight over the display).
+2. **Package source:** add the Indica apt repository and its signing key (`/etc/apt/keyrings`, `signed-by=`).
+3. **Install packages:** write the apt pins for the latest stable release, then `apt install indica`, a meta-package that pulls in PHD2, INDI, the Indica services, `cage`, Chromium, wayvnc, NetworkManager and Avahi.
+4. **User and permissions:** create the `indica` user and group, enable lingering, install the polkit rules, the backlight udev rule and the sudoers lines for the update and factory-reset helpers.
+5. **Display panel:** ask which panel is attached (or take `--panel`). Add its overlay to `/boot/firmware/config.txt` (after making a backup) and store its rotation and touch settings.
+6. **Network:** set the hostname (`indica` by default), create the hotspot connection profile (`Indica-XXXX`, random password shown on the console), enable auto-hotspot.
+7. **Services:** enable `indica-indi`, `indica-phd2`, `indica-phd2-vnc`, `indica-web`, `indica-console-api` and `indica-console-display`. Make the console start on boot instead of the text login on the panel.
+8. **Finish:** print the web app URL, and offer to reboot (needed when the panel overlay changed).
+
+## Panels
+
+Each supported panel is a small data file (`installer/panels/<id>.conf`): `config.txt` lines per board (Pi 4, Pi 5), output name, rotation for portrait, and backlight device.
+
+| Id | Panel | Resolution | Status |
+|---|---|---|---|
+| `waveshare-4.3-dsi` | Waveshare 4.3inch DSI LCD | 800 × 480 | Reference panel |
+| `pi-touch-display-2` | Raspberry Pi Touch Display 2 (7") | 720 × 1280 | Planned |
+| `hdmi-generic` | Any HDMI touchscreen with USB touch | varies | Planned |
+| `none` | No display (web app only) | — | Supported: the console UI is not started |
+
+Overlay names and parameters come from each vendor's documentation and are verified on real hardware before a panel is listed as supported.
+
+## Packages
+
+Everything is installed as `.deb` packages, with versions pinned per Indica release (see below).
+
+| Package | Contents |
+|---|---|
+| `indica` | Meta-package |
+| `indica-server` | Python backend (prebuilt virtual environment in `/opt/indica`), systemd units, polkit/udev rules, update helper |
+| `indica-webui` | Static builds of the web app (with noVNC bundled) and console UI |
+| `phd2` | PHD2, built **unmodified** from the official release tag (Stage 1) |
+| `indi-core`, `indi-drivers-*` | INDI server and drivers, built from official release tags. `indi_alpaca_server` (the Alpaca bridge) is part of INDI core. |
+
+### Where PHD2 and INDI come from
+
+Upstream publishes ready-made Linux binaries mainly as Ubuntu PPAs. Raspberry Pi OS (Debian-based) carries its own PHD2 and INDI packages, but they follow Debian's release cycle and Debian packages only part of the third-party INDI drivers.
+
+Decided:
+- **During development:** use the Pi OS (Debian) packages of PHD2 and INDI. Check early which camera and mount drivers are missing, and that `indi_alpaca_server` is included.
+- **Before the first public release:** switch to packages built by Indica CI from the official release tags, unmodified, served from the Indica apt repository. The same pipeline later builds the Stage 2 PHD2.
+
+### Supported OS
+
+Only the **current Raspberry Pi OS Lite (64-bit) release** at the time of each Indica release. When Raspberry Pi moves to a new OS release, the next Indica release moves with it; older OS releases get no new Indica releases.
+
+## Releases and version pinning
+
+An **Indica release** is a tested set of exact versions, published as a manifest:
+
+```yaml
+indica: 1.3.0
+os: raspios-lite-arm64 (current release)
+packages:
+  indica-server: 1.3.0
+  indica-webui: 1.3.0
+  phd2: 2.6.13-1indica1
+  indi-core: 2.1.2-1indica1
+  indi-drivers-asi: 2.1.2-1indica1
+  # …
+held:                       # Pi OS packages kept at the tested version
+  - linux-image-rpi-*       # kernel: panel overlays and USB drivers
+  - raspi-firmware
+```
+
+(Version numbers are placeholders.)
+
+- **Pinning:** the installed release's manifest is turned into an apt preferences file (`/etc/apt/preferences.d/indica`, `Pin: version …`, priority 1001). A plain `apt upgrade` therefore never moves PHD2, INDI or Indica to an untested version.
+- **Updating means choosing a release.** The console's update screen lists the available Indica releases (latest stable preselected, with release notes). Installing one rewrites the pins and installs exactly those versions; older releases can be chosen to roll back, which may downgrade packages.
+- **Every release stays in the apt repository**, so rollback always works. (While Stage 1 still uses Pi OS's PHD2 and INDI packages, rollback of those two is not possible: Debian keeps only the current version.)
+- **Pi OS system updates** (security fixes for everything else) are a separate "System packages" update on the console. The kernel and firmware stay held at the release's tested versions until a newer Indica release moves them. Releases should therefore come out regularly, so held packages don't fall far behind on security fixes.
+
+## Update and reset helpers
+
+`/usr/lib/indica/update` (root-owned) is the only privileged update path. It has two modes:
+
+- `update --release <version>`: fetch that release's manifest, verify its signature, rewrite the apt pins, and install exactly the listed versions (downgrades allowed).
+- `update --system`: install Pi OS updates, respecting the holds.
+
+Both stream progress as JSON lines to the console API and report whether a reboot is required. They refuse to run while PHD2 is calibrating or guiding unless forced.
+
+`/usr/lib/indica/factory-reset` (root-owned) resets Indica, PHD2 and INDI settings and deletes dark libraries, optionally keeping network settings ([architecture.md](architecture.md#backup-restore-and-factory-reset)).
