@@ -5,6 +5,7 @@
 
 # Node / frontend
 node_modules/
+.pnpm-store/
 .svelte-kit/
 build/
 dist/
@@ -20,3 +21,8 @@ __pycache__/
 # Packaging
 packaging/out/
 *.deb
+
+# Local development state (simulated backend)
+.dev-state/
+test-results/
+playwright-report/
