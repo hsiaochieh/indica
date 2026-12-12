@@ -37,3 +37,6 @@ target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "ASYNC"]
+# Command runners and probes take a per-call timeout and kill the subprocess or close the
+# socket when it expires; asyncio.timeout() at call sites would not do that.
+ignore = ["ASYNC109"]

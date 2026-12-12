@@ -33,6 +33,7 @@ from .models import (
     PasswordState,
     PasswordUpdate,
     PowerRequest,
+    ScreenRequest,
     ServiceId,
     Status,
     UpdatesState,
@@ -41,11 +42,16 @@ from .store import StateStore
 
 
 def make_backend(kind: str, events: EventBus, state_dir: Path) -> ConsoleBackend:
+    store = StateStore(state_dir / "console.json")
     if kind == "simulated":
         from .simulated import SimulatedBackend
 
-        return SimulatedBackend(events, StateStore(state_dir / "console.json"))
-    raise RuntimeError(f"Unknown INDICA_BACKEND {kind!r}; only 'simulated' is implemented so far")
+        return SimulatedBackend(events, store)
+    if kind == "linux":
+        from .linux.backend import LinuxBackend, backlight_from_env
+
+        return LinuxBackend(events, store, backlight=backlight_from_env())
+    raise RuntimeError(f"Unknown INDICA_BACKEND {kind!r}; use 'simulated' or 'linux'")
 
 
 def create_app(backend: ConsoleBackend | None = None, static_dir: Path | None = None) -> FastAPI:
@@ -143,6 +149,11 @@ def create_app(backend: ConsoleBackend | None = None, static_dir: Path | None = 
     @app.patch("/api/display", response_model=DisplayState, response_model_by_alias=True)
     async def update_display(update: DisplayUpdate) -> DisplayState:
         return await b().update_display(update)
+
+    @app.put("/api/display/screen", status_code=204)
+    async def screen(request: ScreenRequest) -> Response:
+        await b().set_screen(request.on)
+        return Response(status_code=204)
 
     # --- system ---------------------------------------------------------------------------
 

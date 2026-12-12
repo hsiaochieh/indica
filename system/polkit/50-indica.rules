@@ -1,0 +1,40 @@
+// Permissions for Indica's services, which run as non-root users in the "indica" group.
+// Installed to /etc/polkit-1/rules.d/50-indica.rules.
+//
+// The console API is a background service, not an active login session, so polkit's defaults
+// would ask for a password. This grants exactly what the console needs:
+//   - network control (Wi-Fi, hotspot, static IP) through NetworkManager
+//   - reboot and power off
+//   - start, stop and restart of Indica's own systemd units (indica-*.service)
+
+polkit.addRule(function (action, subject) {
+  if (!subject.isInGroup("indica")) {
+    return polkit.Result.NOT_HANDLED;
+  }
+
+  if (action.id.indexOf("org.freedesktop.NetworkManager.") === 0) {
+    return polkit.Result.YES;
+  }
+
+  var power = [
+    "org.freedesktop.login1.reboot",
+    "org.freedesktop.login1.reboot-multiple-sessions",
+    "org.freedesktop.login1.reboot-ignore-inhibit",
+    "org.freedesktop.login1.power-off",
+    "org.freedesktop.login1.power-off-multiple-sessions",
+    "org.freedesktop.login1.power-off-ignore-inhibit",
+  ];
+  if (power.indexOf(action.id) >= 0) {
+    return polkit.Result.YES;
+  }
+
+  if (action.id === "org.freedesktop.systemd1.manage-units") {
+    var unit = action.lookup("unit") || "";
+    var verb = action.lookup("verb") || "";
+    if (/^indica-[a-z0-9-]+\.service$/.test(unit) && ["start", "stop", "restart"].indexOf(verb) >= 0) {
+      return polkit.Result.YES;
+    }
+  }
+
+  return polkit.Result.NOT_HANDLED;
+});

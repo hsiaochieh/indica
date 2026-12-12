@@ -54,6 +54,7 @@ class ServiceDetail(ApiModel):
 
 class Service(ApiModel):
     id: ServiceId
+    installed: bool = True
     state: ServiceState
     since: datetime
     version: str
@@ -123,12 +124,21 @@ class WifiNetwork(ApiModel):
     connected: bool
 
 
+class HotspotClient(ApiModel):
+    mac: str
+    ip: str | None = None
+    name: str | None = None
+    signal_dbm: int | None = None
+    connected_s: int | None = None
+
+
 class Hotspot(ApiModel):
     enabled: bool
     auto: bool
     ssid: str
     password: str
     address: str
+    clients: list[HotspotClient] = Field(default_factory=list)
 
 
 class NetworkState(ApiModel):
@@ -185,6 +195,10 @@ class DisplaySettings(ApiModel):
 
 class DisplayState(DisplaySettings):
     hardware_backlight: bool
+
+
+class ScreenRequest(ApiModel):
+    on: bool
 
 
 class DisplayUpdate(ApiModel):

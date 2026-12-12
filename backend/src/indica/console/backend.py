@@ -77,6 +77,9 @@ class ConsoleBackend(ABC):
     @abstractmethod
     async def update_display(self, update: DisplayUpdate) -> DisplayState: ...
 
+    async def set_screen(self, on: bool) -> None:  # noqa: B027 - optional: no-op without a backlight
+        """Turn the panel off (screen timeout) or back on."""
+
     # System
     @abstractmethod
     async def about(self) -> About: ...

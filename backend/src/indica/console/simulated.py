@@ -29,6 +29,7 @@ from .models import (
     DisplayState,
     DisplayUpdate,
     Hotspot,
+    HotspotClient,
     HotspotUpdate,
     InstallRequest,
     Ipv4Config,
@@ -338,11 +339,16 @@ class SimulatedBackend(ConsoleBackend):
             )
             for w in sorted(self._wifi, key=lambda w: -w.signal)
         ]
+        hotspot = self._hotspot.model_copy()
+        if hotspot.enabled:
+            hotspot.clients = [
+                HotspotClient(
+                    mac="3c:22:fb:12:34:56", ip="10.42.0.23", name="Pixel-8", signal_dbm=-48, connected_s=312
+                ),
+                HotspotClient(mac="a4:83:e7:9a:bc:de", ip="10.42.0.57", signal_dbm=-71, connected_s=45),
+            ]
         return NetworkState(
-            connections=connections,
-            networks=networks,
-            scanning=self._scanning,
-            hotspot=self._hotspot.model_copy(),
+            connections=connections, networks=networks, scanning=self._scanning, hotspot=hotspot
         )
 
     async def _publish_network(self) -> None:
