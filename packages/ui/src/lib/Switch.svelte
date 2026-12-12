@@ -1,16 +1,27 @@
 <script lang="ts">
+  /**
+   * Use with bind:checked, or set `controlled` to only report taps through `onchange` and show
+   * exactly what `checked` says (for changes that are confirmed or applied elsewhere).
+   */
   let {
     checked = $bindable(false),
     label,
     onchange,
     disabled = false,
-  }: { checked: boolean; label: string; onchange?: (checked: boolean) => void; disabled?: boolean } =
-    $props();
+    controlled = false,
+  }: {
+    checked: boolean;
+    label: string;
+    onchange?: (checked: boolean) => void;
+    disabled?: boolean;
+    controlled?: boolean;
+  } = $props();
 
   function toggle() {
     if (disabled) return;
-    checked = !checked;
-    onchange?.(checked);
+    const next = !checked;
+    if (!controlled) checked = next;
+    onchange?.(next);
   }
 </script>
 

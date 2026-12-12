@@ -15,11 +15,14 @@
   let restarting = $state(false);
 
   const name = $derived(serviceName(service.id));
-  const down = $derived(service.state === 'failed' || service.state === 'stopped');
+  const down = $derived(
+    service.installed && (service.state === 'failed' || service.state === 'stopped'),
+  );
   const guiding = $derived(service.id === 'phd2' && service.detail.phd2State === 'Guiding');
 
   const detail = $derived.by(() => {
     const d = service.detail;
+    if (!service.installed) return '';
     if (service.state === 'failed') return m.state_since_failed({ ago: ago(service.since) });
     if (service.state === 'stopped') return m.state_since_stopped({ ago: ago(service.since) });
     if (service.state !== 'running') return '';
@@ -58,13 +61,13 @@
     aria-expanded={expanded}
     onclick={() => (expanded = !expanded)}
   >
-    <StatusDot tone={serviceTone(service.state)} />
+    <StatusDot tone={service.installed ? serviceTone(service.state) : 'off'} />
     <span class="flex min-w-0 flex-1 flex-col">
       <span class="font-medium">{name}</span>
       {#if detail}<span class="truncate text-sm text-muted">{detail}</span>{/if}
     </span>
     <span class={['shrink-0 text-sm', down ? 'font-semibold text-danger' : 'text-muted']}>
-      {serviceState(service.state)}
+      {service.installed ? serviceState(service.state) : m.state_not_installed()}
     </span>
     <ChevronDown class={['size-5 shrink-0 text-muted transition-transform', expanded && 'rotate-180']} />
   </button>
@@ -94,7 +97,7 @@
             '\n',
           )}</pre>
       {/if}
-      {#if !down}
+      {#if !down && service.installed}
         <Button block disabled={service.state === 'starting'} onclick={() => (confirming = true)}>
           <RotateCw class="size-4" aria-hidden="true" />{m.restart()}
         </Button>

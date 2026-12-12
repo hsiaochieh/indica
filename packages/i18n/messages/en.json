@@ -217,5 +217,18 @@
   "error_system_up_to_date": "Already up to date.",
   "key_space": "space",
   "key_backspace": "Backspace",
-  "key_shift": "Shift"
+  "key_shift": "Shift",
+  "state_not_installed": "Not installed",
+  "error_service_not_installed": "This service is not installed yet.",
+  "error_service_restart_failed": "The service could not be restarted.",
+  "error_network_connect_failed": "Could not connect to the network.",
+  "error_network_command_failed": "The network change failed.",
+  "error_network_not_saved": "{ssid} is not a saved network.",
+  "error_network_connection_not_found": "That connection is no longer active.",
+  "error_network_cannot_disconnect_ethernet": "Unplug the cable to disconnect Ethernet.",
+  "hotspot_devices": "Connected devices ({count})",
+  "hotspot_no_devices": "No devices connected yet.",
+  "hotspot_unknown_device": "Device {id}",
+  "status_hotspot_devices": "{count} devices connected",
+  "duration_lt_m": "< 1 min"
 }

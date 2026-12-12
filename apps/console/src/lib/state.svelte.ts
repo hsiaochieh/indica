@@ -80,7 +80,7 @@ class ConsoleState {
       }
       case 'power': {
         const power = event.data as PowerEvent;
-        this.power = power.state === 'done' ? null : power;
+        this.power = power.state === 'started' ? power : null;
         break;
       }
     }

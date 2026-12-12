@@ -7,7 +7,9 @@
   import { m } from '#lib/paraglide/messages.js';
   import { consoleState as app } from '#lib/state.svelte.ts';
 
-  const problem = $derived(app.status?.services.some((s) => s.state !== 'running') ?? false);
+  const problem = $derived(
+    app.status?.services.some((s) => s.installed && s.state !== 'running') ?? false,
+  );
   const tabs = $derived([
     { href: '/status', label: m.tab_status(), icon: Activity, alert: problem },
     { href: '/network', label: m.tab_network(), icon: Wifi, alert: false },

@@ -8,6 +8,7 @@
   import Header from '#lib/components/Header.svelte';
   import PowerOverlay from '#lib/components/PowerOverlay.svelte';
   import TabBar from '#lib/components/TabBar.svelte';
+  import { api } from '#lib/api.ts';
   import { consoleState as app } from '#lib/state.svelte.ts';
 
   let { children }: { children: Snippet } = $props();
@@ -53,6 +54,13 @@
   function activity() {
     lastActivity = Date.now();
   }
+  // Turn the panel's backlight off while the screen is blanked, and back on when woken.
+  $effect(() => {
+    if (app.display?.hardwareBacklight) {
+      void api.put('/display/screen', { on: !asleep }).catch(() => {});
+    }
+  });
+
   function wake(event: Event) {
     event.preventDefault();
     event.stopPropagation();

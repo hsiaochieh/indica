@@ -3,6 +3,14 @@
 @source "../../../packages/ui/src";
 
 @layer base {
+  /* Touch UI: scroll by swiping; no scrollbars. */
+  * {
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
   html,
   body {
     height: 100%;

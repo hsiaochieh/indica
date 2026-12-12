@@ -17,6 +17,13 @@ const messages: Record<string, (p: Params) => string> = {
   'system.offline': () => m.error_system_offline(),
   'system.job_running': () => m.error_system_job_running(),
   'system.up_to_date': () => m.error_system_up_to_date(),
+  'service.not_installed': () => m.error_service_not_installed(),
+  'service.restart_failed': () => m.error_service_restart_failed(),
+  'network.connect_failed': () => m.error_network_connect_failed(),
+  'network.command_failed': () => m.error_network_command_failed(),
+  'network.not_saved': (p) => m.error_network_not_saved({ ssid: s(p.ssid) }),
+  'network.connection_not_found': () => m.error_network_connection_not_found(),
+  'network.cannot_disconnect_ethernet': () => m.error_network_cannot_disconnect_ethernet(),
 };
 
 /** The translated message for an error from the API (or anything else thrown). */

@@ -8,6 +8,7 @@ export function duration(seconds: number): string {
   const days = Math.floor(hours / 24);
   if (days > 0) return m.duration_dh({ d: String(days), h: String(hours % 24) });
   if (hours > 0) return m.duration_hm({ h: String(hours), m: String(minutes % 60) });
+  if (minutes === 0) return m.duration_lt_m();
   return m.duration_m({ m: String(minutes) });
 }
 

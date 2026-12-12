@@ -22,6 +22,7 @@ export interface ServiceDetail {
 
 export interface Service {
   id: ServiceId;
+  installed: boolean;
   state: ServiceState;
   since: string;
   version: string;
@@ -81,7 +82,16 @@ export interface WifiNetwork {
   connected: boolean;
 }
 
+export interface HotspotClient {
+  mac: string;
+  ip?: string | null;
+  name?: string | null;
+  signalDbm?: number | null;
+  connectedS?: number | null;
+}
+
 export interface Hotspot {
+  clients: HotspotClient[];
   enabled: boolean;
   auto: boolean;
   ssid: string;
@@ -156,5 +166,5 @@ export interface Job {
 
 export interface PowerEvent {
   action: 'reboot' | 'shutdown';
-  state: 'started' | 'done';
+  state: 'started' | 'done' | 'failed';
 }

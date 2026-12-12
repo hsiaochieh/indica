@@ -217,5 +217,18 @@
   "error_system_up_to_date": "已是最新版本。",
   "key_space": "空白",
   "key_backspace": "退格",
-  "key_shift": "大寫"
+  "key_shift": "大寫",
+  "state_not_installed": "未安裝",
+  "error_service_not_installed": "此服務尚未安裝。",
+  "error_service_restart_failed": "無法重新啟動此服務。",
+  "error_network_connect_failed": "無法連線至網路。",
+  "error_network_command_failed": "網路設定變更失敗。",
+  "error_network_not_saved": "{ssid} 不是已儲存的網路。",
+  "error_network_connection_not_found": "此連線已不在使用中。",
+  "error_network_cannot_disconnect_ethernet": "請拔除網路線以中斷乙太網路連線。",
+  "hotspot_devices": "已連線的裝置（{count}）",
+  "hotspot_no_devices": "尚無裝置連線。",
+  "hotspot_unknown_device": "裝置 {id}",
+  "status_hotspot_devices": "{count} 台裝置已連線",
+  "duration_lt_m": "不到 1 分鐘"
 }

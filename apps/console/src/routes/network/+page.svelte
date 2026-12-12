@@ -2,11 +2,13 @@
   import Cable from '@lucide/svelte/icons/cable';
   import Lock from '@lucide/svelte/icons/lock';
   import RefreshCw from '@lucide/svelte/icons/refresh-cw';
+  import Smartphone from '@lucide/svelte/icons/smartphone';
   import { goto } from '$app/navigation';
   import { Button, ListRow, Section, Sheet, Switch, toasts } from '@indica/ui';
   import { m } from '#lib/paraglide/messages.js';
   import { api } from '#lib/api.ts';
   import { showError } from '#lib/errors.ts';
+  import { duration } from '#lib/format.ts';
   import { consoleState as app } from '#lib/state.svelte.ts';
   import type { Connection, WifiNetwork } from '#lib/types.ts';
   import SignalIcon from '#lib/components/SignalIcon.svelte';
@@ -17,6 +19,9 @@
   let savedSheet = $state<WifiNetwork | null>(null);
   let confirmHotspot = $state(false);
   let busy = $state(false);
+  // What the hotspot switches show while a change is being applied; null = show the real state.
+  let pendingHotspot = $state<boolean | null>(null);
+  let pendingAuto = $state<boolean | null>(null);
 
   function ipLine(c: Connection): string {
     const address = c.address ?? '';
@@ -71,12 +76,24 @@
     }
   }
 
+  async function applyHotspot(enabled: boolean) {
+    pendingHotspot = enabled;
+    await run(() => api.patch('/network/hotspot', { enabled }));
+    pendingHotspot = null;
+  }
+
   function setHotspot(enabled: boolean) {
     if (enabled && network?.connections.some((c) => c.kind === 'wifi')) {
-      confirmHotspot = true;
+      confirmHotspot = true; // the switch stays off unless the user confirms
       return;
     }
-    void run(() => api.patch('/network/hotspot', { enabled }));
+    void applyHotspot(enabled);
+  }
+
+  async function setAuto(auto: boolean) {
+    pendingAuto = auto;
+    await run(() => api.patch('/network/hotspot', { auto }));
+    pendingAuto = null;
   }
 </script>
 
@@ -154,7 +171,8 @@
         <div class="flex min-h-14 items-center gap-3 ps-4 pe-2">
           <span class="flex-1">{m.hotspot_title()}</span>
           <Switch
-            checked={network.hotspot.enabled}
+            controlled
+            checked={pendingHotspot ?? network.hotspot.enabled}
             label={m.hotspot_title()}
             disabled={busy}
             onchange={setHotspot}
@@ -163,14 +181,45 @@
         <div class="flex min-h-14 items-center gap-3 ps-4 pe-2">
           <span class="flex-1">{m.hotspot_auto()}</span>
           <Switch
-            checked={network.hotspot.auto}
+            controlled
+            checked={pendingAuto ?? network.hotspot.auto}
             label={m.hotspot_auto()}
-            onchange={(auto) => run(() => api.patch('/network/hotspot', { auto }))}
+            onchange={setAuto}
           />
         </div>
         <ListRow label={m.hotspot_name({ ssid: network.hotspot.ssid })} href="/network/hotspot" />
       </div>
     </Section>
+
+    {#if network.hotspot.enabled}
+      <Section title={m.hotspot_devices({ count: String(network.hotspot.clients.length) })}>
+        {#if network.hotspot.clients.length}
+          <ul class="divide-y divide-border">
+            {#each network.hotspot.clients as client (client.mac)}
+              <li class="flex min-h-14 items-center gap-3 px-4 py-2">
+                <Smartphone class="size-5 shrink-0 text-muted" aria-hidden="true" />
+                <span class="flex min-w-0 flex-1 flex-col">
+                  <span class="truncate">
+                    {client.name ?? m.hotspot_unknown_device({ id: client.mac.slice(-8).toUpperCase() })}
+                  </span>
+                  <span class="truncate text-sm text-muted">
+                    {[
+                      client.ip,
+                      client.signalDbm != null ? `${client.signalDbm} dBm` : null,
+                      client.connectedS != null ? duration(client.connectedS) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </span>
+              </li>
+            {/each}
+          </ul>
+        {:else}
+          <p class="p-4 text-muted">{m.hotspot_no_devices()}</p>
+        {/if}
+      </Section>
+    {/if}
   </div>
 {/if}
 
@@ -203,7 +252,7 @@
       block
       onclick={() => {
         confirmHotspot = false;
-        void run(() => api.patch('/network/hotspot', { enabled: true }));
+        void applyHotspot(true);
       }}
     >
       {m.hotspot_turn_on()}

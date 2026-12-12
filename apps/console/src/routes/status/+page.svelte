@@ -46,7 +46,12 @@
           size={120}
           label={m.status_join_hotspot()}
         />
-        <p class="font-semibold">{m.status_join_hotspot()}</p>
+        <div class="flex flex-col gap-1">
+          <p class="font-semibold">{m.status_join_hotspot()}</p>
+          <p class="text-sm text-muted">
+            {m.status_hotspot_devices({ count: String(app.network?.hotspot.clients.length ?? 0) })}
+          </p>
+        </div>
       </div>
     {/if}
   {/if}
