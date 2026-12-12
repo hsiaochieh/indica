@@ -120,9 +120,6 @@
   "power_restart": "Restart",
   "power_shutdown": "Shut down",
   "hold_to_confirm": "Hold to confirm",
-  "power_guiding_title": "PHD2 is guiding",
-  "power_guiding_restart": "Restarting the Pi stops guiding. Restart anyway?",
-  "power_guiding_shutdown": "Shutting down stops guiding. Shut down anyway?",
   "power_restarting": "Restarting…",
   "power_shutting_down": "Shutting down…",
   "power_unplug_hint": "Safe to unplug when the green light stops blinking.",
@@ -230,5 +227,13 @@
   "hotspot_no_devices": "No devices connected yet.",
   "hotspot_unknown_device": "Device {id}",
   "status_hotspot_devices": "{count} devices connected",
-  "duration_lt_m": "< 1 min"
+  "duration_lt_m": "< 1 min",
+  "screen_off": "Turn off the screen",
+  "power_restart_title": "Restart Indica?",
+  "power_shutdown_title": "Shut down Indica?",
+  "power_restart_body": "The Pi restarts. The console and the web app are back in about a minute.",
+  "power_shutdown_body": "The Pi powers off. To start it again, unplug the power and plug it back in.",
+  "power_guiding_note": "PHD2 is guiding. This stops guiding.",
+  "power_hold_restart": "Hold to restart",
+  "power_hold_shutdown": "Hold to shut down"
 }

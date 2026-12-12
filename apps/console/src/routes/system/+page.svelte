@@ -17,7 +17,7 @@
   let about = $state<About | null>(null);
   let passwordSet = $state<boolean | null>(null);
   let checking = $state(false);
-  let guardedAction = $state<'reboot' | 'shutdown' | null>(null);
+  let powerAction = $state<'reboot' | 'shutdown' | null>(null);
   let confirmSystem = $state(false);
   let diagnostics = $state(false);
   let busyState = $state<string | null>(null);
@@ -36,17 +36,12 @@
   const updateAvailable = $derived(latest && latest.version !== updates?.installed);
 
   async function power(action: 'reboot' | 'shutdown') {
-    guardedAction = null;
+    powerAction = null;
     try {
       await api.post('/system/power', { action });
     } catch (error) {
       showError(error);
     }
-  }
-
-  function onHold(action: 'reboot' | 'shutdown') {
-    if (app.phd2Busy) guardedAction = action;
-    else void power(action);
   }
 
   async function check() {
@@ -85,12 +80,12 @@
 <div class="flex flex-col gap-4 p-3">
   <Section title={m.system_power()} plain>
     <div class="grid grid-cols-2 gap-3">
-      <HoldButton label={m.power_restart()} hint={m.hold_to_confirm()} onconfirm={() => onHold('reboot')}>
-        {#snippet icon()}<RotateCw class="size-5" aria-hidden="true" />{/snippet}
-      </HoldButton>
-      <HoldButton label={m.power_shutdown()} hint={m.hold_to_confirm()} onconfirm={() => onHold('shutdown')}>
-        {#snippet icon()}<Power class="size-5" aria-hidden="true" />{/snippet}
-      </HoldButton>
+      <Button size="lg" class="border-danger text-danger" onclick={() => (powerAction = 'reboot')}>
+        <RotateCw class="size-5" aria-hidden="true" />{m.power_restart()}
+      </Button>
+      <Button size="lg" class="border-danger text-danger" onclick={() => (powerAction = 'shutdown')}>
+        <Power class="size-5" aria-hidden="true" />{m.power_shutdown()}
+      </Button>
     </div>
   </Section>
 
@@ -173,16 +168,25 @@
 </div>
 
 <Sheet
-  open={guardedAction !== null}
-  title={m.power_guiding_title()}
-  onclose={() => (guardedAction = null)}
+  open={powerAction !== null}
+  title={powerAction === 'shutdown' ? m.power_shutdown_title() : m.power_restart_title()}
+  onclose={() => (powerAction = null)}
 >
-  <p>{guardedAction === 'reboot' ? m.power_guiding_restart() : m.power_guiding_shutdown()}</p>
+  <p>{powerAction === 'shutdown' ? m.power_shutdown_body() : m.power_restart_body()}</p>
+  {#if app.phd2Busy}<p class="mt-2 font-medium text-danger">{m.power_guiding_note()}</p>{/if}
   {#snippet actions()}
-    <Button variant="danger" size="lg" block onclick={() => guardedAction && power(guardedAction)}>
-      {guardedAction === 'reboot' ? m.power_restart() : m.power_shutdown()}
-    </Button>
-    <Button size="lg" block onclick={() => (guardedAction = null)}>{m.cancel()}</Button>
+    <HoldButton
+      label={powerAction === 'shutdown' ? m.power_hold_shutdown() : m.power_hold_restart()}
+      onconfirm={() => powerAction && power(powerAction)}
+    >
+      {#snippet icon()}
+        {#if powerAction === 'shutdown'}<Power class="size-5" aria-hidden="true" />{:else}<RotateCw
+            class="size-5"
+            aria-hidden="true"
+          />{/if}
+      {/snippet}
+    </HoldButton>
+    <Button size="lg" block onclick={() => (powerAction = null)}>{m.cancel()}</Button>
   {/snippet}
 </Sheet>
 

@@ -6,6 +6,7 @@ export { default as QrCode } from './lib/QrCode.svelte';
 export { default as Section } from './lib/Section.svelte';
 export { default as Segmented } from './lib/Segmented.svelte';
 export { default as Sheet } from './lib/Sheet.svelte';
+export { default as Slider } from './lib/Slider.svelte';
 export { default as StatusDot } from './lib/StatusDot.svelte';
 export { default as Switch } from './lib/Switch.svelte';
 export { default as TextField } from './lib/TextField.svelte';

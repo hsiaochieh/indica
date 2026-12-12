@@ -20,6 +20,8 @@ class ConsoleState {
   jobs = $state<Record<string, Job>>({});
   power = $state<PowerEvent | null>(null);
   connected = $state(false);
+  /** Screen blanked (timeout or the header's screen-off button); the first tap wakes it. */
+  asleep = $state(false);
 
   #socket: WebSocket | null = null;
   #retry = 0;

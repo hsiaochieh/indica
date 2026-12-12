@@ -89,7 +89,6 @@ class LinuxBackend(SimulatedBackend):
             self._versions[service] = await self.monitor.version(service) or (
                 __version__ if service == ServiceId.WEB else "—"
             )
-        _find_wayland_display()
         await self.set_screen(True)
         self._loops = [
             asyncio.create_task(self._poll(self._refresh_status, STATUS_INTERVAL)),
@@ -367,6 +366,9 @@ class LinuxBackend(SimulatedBackend):
             await self._output_power(False)
 
     async def _output_power(self, on: bool) -> None:
+        if not _find_wayland_display():
+            log.info("no Wayland compositor yet; screen %s uses the backlight only", "on" if on else "off")
+            return
         result = await self.runner("wlopm", "--on" if on else "--off", self.output, timeout=5)
         if not result.ok and result.code != 127:  # 127: wlopm not installed
             log.warning("wlopm %s %s failed: %s", "on" if on else "off", self.output, result.err.strip())
@@ -397,14 +399,22 @@ class LinuxBackend(SimulatedBackend):
             self.events.publish("power", {"action": action, "state": "failed"})
 
 
-def _find_wayland_display() -> None:
-    """wlopm talks to the kiosk compositor; find its socket if WAYLAND_DISPLAY is not set."""
+def _find_wayland_display() -> bool:
+    """Point WAYLAND_DISPLAY at the kiosk compositor's socket; True if one exists.
+
+    Checked at every use, not once: at boot this service starts before labwc creates its socket,
+    and labwc may be restarted later."""
     runtime = os.environ.get("XDG_RUNTIME_DIR")
-    if os.environ.get("WAYLAND_DISPLAY") or not runtime:
-        return
+    if not runtime:
+        return False
+    current = os.environ.get("WAYLAND_DISPLAY")
+    if current and (Path(runtime) / current).exists():
+        return True
     sockets = sorted(p.name for p in Path(runtime).glob("wayland-*") if not p.name.endswith(".lock"))
-    if sockets:
-        os.environ["WAYLAND_DISPLAY"] = sockets[0]
+    if not sockets:
+        return False
+    os.environ["WAYLAND_DISPLAY"] = sockets[0]
+    return True
 
 
 def backlight_from_env() -> Backlight | None:

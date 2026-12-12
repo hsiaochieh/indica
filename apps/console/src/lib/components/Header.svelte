@@ -1,6 +1,7 @@
 <script lang="ts">
   import Cable from '@lucide/svelte/icons/cable';
   import Moon from '@lucide/svelte/icons/moon';
+  import MonitorOff from '@lucide/svelte/icons/monitor-off';
   import RadioTower from '@lucide/svelte/icons/radio-tower';
   import WifiOff from '@lucide/svelte/icons/wifi-off';
   import { m } from '#lib/paraglide/messages.js';
@@ -35,6 +36,14 @@
     {/if}
   </span>
   <time class="text-sm tabular-nums">{clock(now)}</time>
+  <button
+    type="button"
+    onclick={() => (app.asleep = true)}
+    aria-label={m.screen_off()}
+    class="flex size-11 items-center justify-center rounded-xl text-foreground active:bg-surface-2"
+  >
+    <MonitorOff class="size-5" />
+  </button>
   <button
     type="button"
     onclick={toggleNightMode}

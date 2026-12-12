@@ -43,11 +43,10 @@
   // Screen timeout: blank the screen after inactivity, never during an update or reset.
   // The first tap only wakes the screen; it does not reach the control underneath.
   let lastActivity = Date.now();
-  let asleep = $state(false);
   $effect(() => {
     const timer = setInterval(() => {
       const timeout = app.display?.timeoutS ?? 0;
-      if (timeout > 0 && !app.jobRunning && Date.now() - lastActivity > timeout * 1000) asleep = true;
+      if (timeout > 0 && !app.jobRunning && Date.now() - lastActivity > timeout * 1000) app.asleep = true;
     }, 1000);
     return () => clearInterval(timer);
   });
@@ -57,14 +56,14 @@
   // Turn the panel's backlight off while the screen is blanked, and back on when woken.
   $effect(() => {
     if (app.display?.hardwareBacklight) {
-      void api.put('/display/screen', { on: !asleep }).catch(() => {});
+      void api.put('/display/screen', { on: !app.asleep }).catch(() => {});
     }
   });
 
   function wake(event: Event) {
     event.preventDefault();
     event.stopPropagation();
-    asleep = false;
+    app.asleep = false;
     activity();
   }
 
@@ -96,6 +95,6 @@
 {#if dim > 0}
   <div class="pointer-events-none fixed inset-0 z-[80] bg-black" style:opacity={dim}></div>
 {/if}
-{#if asleep}
+{#if app.asleep}
   <div class="fixed inset-0 z-[90] bg-black" role="presentation" onpointerdown={wake}></div>
 {/if}

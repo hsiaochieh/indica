@@ -8,7 +8,7 @@ import pytest
 from indica.console.errors import ApiError
 from indica.console.events import EventBus
 from indica.console.linux import stations
-from indica.console.linux.backend import LinuxBackend
+from indica.console.linux.backend import LinuxBackend, _find_wayland_display
 from indica.console.linux.nm import split_terse
 from indica.console.linux.run import Result
 from indica.console.linux.services import ServiceMonitor, parse_show, unit_state
@@ -130,6 +130,17 @@ class FakePi:
 def no_dns(monkeypatch: pytest.MonkeyPatch) -> None:
     """Tests never send real DNS queries to the hotspot address."""
     monkeypatch.setattr(stations, "_ptr_query", lambda ip, server: None)
+
+
+@pytest.fixture(autouse=True)
+def wayland(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A runtime dir with a compositor socket, so screen on/off uses wlopm."""
+    runtime = tmp_path / "run"
+    runtime.mkdir()
+    (runtime / "wayland-0").touch()
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(runtime))
+    monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
+    return runtime
 
 
 @pytest.fixture
@@ -362,3 +373,18 @@ def test_ptr_query_against_a_local_dns_server() -> None:
     finally:
         thread.join(2)
         server.close()
+
+
+def test_wayland_socket_is_found_when_it_appears_later(
+    wayland: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """At boot the console API starts before labwc; the socket must be found once it exists."""
+    (wayland / "wayland-0").unlink()
+    monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-0")
+    assert not _find_wayland_display()
+    (wayland / "wayland-1").touch()
+    (wayland / "wayland-1.lock").touch()
+    assert _find_wayland_display()
+    import os
+
+    assert os.environ["WAYLAND_DISPLAY"] == "wayland-1"

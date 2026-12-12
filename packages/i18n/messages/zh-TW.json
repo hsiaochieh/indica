@@ -120,9 +120,6 @@
   "power_restart": "重新開機",
   "power_shutdown": "關機",
   "hold_to_confirm": "長按以確認",
-  "power_guiding_title": "PHD2 正在導星",
-  "power_guiding_restart": "重新開機會中斷導星。仍要重新開機嗎？",
-  "power_guiding_shutdown": "關機會中斷導星。仍要關機嗎？",
   "power_restarting": "正在重新開機…",
   "power_shutting_down": "正在關機…",
   "power_unplug_hint": "綠燈停止閃爍後即可拔除電源。",
@@ -230,5 +227,13 @@
   "hotspot_no_devices": "尚無裝置連線。",
   "hotspot_unknown_device": "裝置 {id}",
   "status_hotspot_devices": "{count} 台裝置已連線",
-  "duration_lt_m": "不到 1 分鐘"
+  "duration_lt_m": "不到 1 分鐘",
+  "screen_off": "關閉螢幕",
+  "power_restart_title": "要重新開機嗎？",
+  "power_shutdown_title": "要關機嗎？",
+  "power_restart_body": "Pi 會重新開機，主控台與網頁應用程式約一分鐘後恢復。",
+  "power_shutdown_body": "Pi 會關機。若要再次啟動，請拔除電源後重新插上。",
+  "power_guiding_note": "PHD2 正在導星，此操作會中斷導星。",
+  "power_hold_restart": "長按以重新開機",
+  "power_hold_shutdown": "長按以關機"
 }

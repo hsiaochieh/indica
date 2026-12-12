@@ -3,7 +3,7 @@
   import Moon from '@lucide/svelte/icons/moon';
   import Plus from '@lucide/svelte/icons/plus';
   import Sun from '@lucide/svelte/icons/sun';
-  import { Button, ListRow, Section, Segmented, Sheet } from '@indica/ui';
+  import { Button, ListRow, Section, Segmented, Sheet, Slider } from '@indica/ui';
   import { m } from '#lib/paraglide/messages.js';
   import { updateDisplay } from '#lib/display.ts';
   import { consoleState as app } from '#lib/state.svelte.ts';
@@ -51,18 +51,15 @@
           <Minus class="size-5" />
         </Button>
         <div class="flex flex-1 flex-col items-center">
-          <input
-            type="range"
-            min="5"
-            max="100"
-            step="1"
+          <Slider
+            min={5}
+            max={100}
             value={sliding ?? brightness}
-            aria-label={m.display_brightness()}
-            class="h-12 w-full accent-[var(--primary)]"
-            oninput={(e) => (sliding = Number(e.currentTarget.value))}
-            onchange={(e) => {
+            label={m.display_brightness()}
+            oninput={(value) => (sliding = value)}
+            onchange={(value) => {
               sliding = null;
-              void updateDisplay({ brightness: Number(e.currentTarget.value) });
+              void updateDisplay({ brightness: value });
             }}
           />
           <span class="text-sm tabular-nums">{sliding ?? brightness} %</span>
