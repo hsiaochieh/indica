@@ -30,7 +30,7 @@ M3 and M4 can run in parallel once M1 is done.
 3. Brightness through the panel's backlight device, or the software dimming fallback.
 4. PHD2 on the invisible `cage` display as a service (the draft unit in [phd2-workarounds.md §1](phd2-workarounds.md#1-display-two-compositors)), at a usable resolution (for example 1280 × 800).
 5. wayvnc on that display, bound to localhost, and noVNC through the web backend's WebSocket proxy, on a laptop and a phone.
-6. Hotspot and auto-fallback with the Pi 4 and Pi 5 Wi-Fi.
+6. Hotspot and auto-fallback with the Pi 4 and Pi 5 Wi-Fi. *Pi 4: hotspot on/off and connected-device list done; auto-fallback not yet tried on hardware.*
 7. Memory use with everything running on a 2 GB board.
 8. `indipyclient`, or our own small INDI client.
 9. Pi OS's PHD2 and INDI packages: which drivers are missing, and whether `indi_alpaca_server` is included.

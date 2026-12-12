@@ -90,7 +90,7 @@ Switching profiles restarts indiserver's drivers with the new list. PHD2's own p
 
 - A dedicated user `indica` runs PHD2, wayvnc, indiserver and both Python services. It owns PHD2's config (`~/.PHDGuidingV2`) and data folders and INDI's driver configs (`~/.indi`).
 - Nothing runs as root. Privileged actions are granted narrowly:
-  - polkit rules let `indica` start, stop and restart only the `indica-*` units, reboot and power off, set the system time, and manage NetworkManager connections.
+  - polkit rules (`system/polkit/50-indica.rules`) let the `indica` group start, stop and restart only the `indica-*` units, reboot and power off, and manage NetworkManager connections. Setting the system time is still to be added.
   - A udev rule gives the `indica` group write access to `/sys/class/backlight/*/brightness`.
   - Updates and factory reset go through root-owned helper scripts (`/usr/lib/indica/update`, `/usr/lib/indica/factory-reset`), each allowed by one sudoers line.
 

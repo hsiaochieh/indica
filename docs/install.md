@@ -67,6 +67,7 @@ Overlay names and parameters come from each vendor's documentation and are verif
 - Portrait: `wlr-randr --output DSI-1 --transform 90`.
 - Touch must be rotated separately with the libinput calibration matrix `0 -1 1 1 0 0`, set in labwc's `rc.xml` (`<libinput><device category="touch"><calibrationMatrix>`).
 - Chromium will not make a window narrower than 500 px, but the panel is 480 px wide in portrait. The kiosk scales the output to 0.96 (`wlr-randr --scale`) so a 500 px window fits; Chromium still renders at scale 1, so the image is shrunk by about 4%. The Stage 2 WPE launcher has no such limit.
+- Screen off: brightness 0 still glows on this panel (`rpi_touchscreen_attiny` backlight). The console powers the output down with `wlopm --off DSI-1` (DPMS, supported by labwc) and sets brightness 0; touch still works, so a tap wakes it.
 - Kiosk compositor: labwc. `cage` always showed a mouse cursor on the touch-only panel, even with a transparent cursor theme and `cursor: none` in the page; labwc's `<mouse><hideCursor>` hides it.
 
 ## Packages

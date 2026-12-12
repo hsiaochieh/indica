@@ -50,6 +50,8 @@ The console API runs with a **simulated Pi** (`INDICA_BACKEND=simulated`): servi
 - Connecting to a Wi-Fi network fails when the password starts with `wrong`.
 - PHD2 is guiding, so updates ask before interrupting it.
 
+On a Raspberry Pi, the console API uses the real system (`INDICA_BACKEND=linux`): systemd service status, `/proc` and `/sys` vitals, the panel backlight and DPMS, NetworkManager for Wi-Fi, static IP and hotspot, and reboot/shutdown. Updates and factory reset are still simulated there. `tools/pi-dev-deploy.sh user@host` builds and deploys the console to a Pi for testing (labwc kiosk); the first time it prints a one-off `sudo` step that installs packages and the polkit rule in `system/polkit/`.
+
 Checks:
 
 ```bash

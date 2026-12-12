@@ -25,6 +25,7 @@ ssh "$target" 'mkdir -p ~/indica/state ~/.config/systemd/user'
 rsync -a --delete --exclude .venv --exclude __pycache__ --exclude .pytest_cache --exclude .ruff_cache \
   backend/ "$target:indica/backend/"
 rsync -a --delete apps/console/build/ "$target:indica/console/"
+rsync -a --delete system/ "$target:indica/system/"
 
 echo "==> Installing on the Pi"
 ssh "$target" sh -s <<'REMOTE'
@@ -38,10 +39,10 @@ venv/bin/pip install -q ./backend
 
 cat > ~/.config/systemd/user/indica-console-api.service <<'EOF'
 [Unit]
-Description=Indica console API (development, simulated backend)
+Description=Indica console API (development)
 
 [Service]
-Environment=INDICA_BACKEND=simulated
+Environment=INDICA_BACKEND=linux
 Environment=INDICA_CONSOLE_STATIC=%h/indica/console
 Environment=INDICA_STATE_DIR=%h/indica/state
 ExecStart=%h/indica/venv/bin/indica-console-api
@@ -59,6 +60,14 @@ cat > kiosk.sh <<'EOF'
 # Runs inside the kiosk compositor (labwc autostart; cage as fallback): wait for the console API,
 # rotate to portrait, then show the console. Chromium is restarted if it exits.
 # Development only: Chromium's DevTools port 9222 listens on the Pi's localhost (tools/pi-kiosk-probe.py).
+
+# Exactly one kiosk: stop loops and Chromium left over from an earlier compositor session, or a new
+# Chromium would hand its page to the old one ("Opening in existing browser session") and exit.
+for pid in $(pgrep -f "indica/kiosk.sh"); do
+  [ "$pid" != "$$" ] && kill "$pid" 2>/dev/null
+done
+pkill -x chromium 2>/dev/null && sleep 2
+
 for i in $(seq 1 30); do
   python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/healthz')" 2>/dev/null && break
   sleep 1
@@ -74,7 +83,8 @@ if [ "$short" -lt 500 ]; then
   wlr-randr --output DSI-1 --scale "$(awk "BEGIN { printf \"%.4f\", $short / 500 }")" || true
 fi
 
-while true; do
+# Restart Chromium if it exits, for as long as this compositor session lives.
+while [ -S "${XDG_RUNTIME_DIR}/${WAYLAND_DISPLAY:-wayland-0}" ]; do
   chromium --kiosk --ozone-platform=wayland --noerrdialogs --disable-infobars --no-first-run \
     --password-store=basic --disable-pinch --overscroll-history-navigation=0 \
     --disable-features=Translate --check-for-update-interval=31536000 \
@@ -148,11 +158,15 @@ cat > setup-root.sh <<'EOF'
 # One-time steps that need sudo. Run: sudo sh ~/indica/setup-root.sh
 set -eu
 apt-get update
-apt-get install -y labwc chromium wlr-randr fonts-noto-cjk
+apt-get install -y labwc chromium wlr-randr wlopm iw fonts-noto-cjk
 # Log in automatically on the touchscreen's console (tty1), which starts the kiosk.
 raspi-config nonint do_boot_behaviour B2
 # Keep the user's services (the console API) running without a login session.
 loginctl enable-linger "${SUDO_USER:-hct}"
+# Let the console API control the network, power and Indica services (see system/polkit/).
+getent group indica >/dev/null || groupadd --system indica
+usermod -aG indica "${SUDO_USER:-hct}"
+install -m 644 "$(dirname "$0")/system/polkit/50-indica.rules" /etc/polkit-1/rules.d/50-indica.rules
 echo "Done. Reboot to start the kiosk: sudo reboot"
 EOF
 
@@ -197,6 +211,8 @@ PY
 
 # Restart the kiosk so it loads the new UI and config: when the compositor exits, tty1 logs in
 # again automatically and starts a fresh kiosk.
+pkill -f "indica/kiosk.sh" 2>/dev/null
+pkill -x chromium 2>/dev/null
 { pkill -x labwc || pkill -x cage; } 2>/dev/null && echo "kiosk restarted" || true
 REMOTE
 
