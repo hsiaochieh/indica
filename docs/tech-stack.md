@@ -7,8 +7,9 @@
 | Backend (web API and console API) | Python 3, `asyncio`, FastAPI on `uvicorn` ([details](#backend)) |
 | Web app | Svelte 5 + SvelteKit (static SPA build), TypeScript, Tailwind CSS v4, shadcn-svelte (Bits UI) |
 | Console UI | Same stack as the web app, plus a touch-specific layer: on-screen keyboard, large hit targets, no hover |
-| Console display | Stage 1: `cage` (Wayland kiosk compositor) + Chromium in kiosk mode, on the DSI/HDMI panel. Stage 2: own WPEPlatform launcher |
+| Console display | Stage 1: `labwc` (Wayland compositor, Raspberry Pi OS's default) + Chromium in kiosk mode, on the DSI/HDMI panel. Stage 2: own WPEPlatform launcher |
 | Shared code | pnpm workspace; `packages/ui` holds theme tokens and shared components |
+| Versions in use | SvelteKit 3, Svelte 5, Vite 8, Tailwind CSS 4, Paraglide JS 3, TypeScript 6 (SvelteKit 3 does not yet accept TypeScript 7.0) |
 | Translations | Paraglide JS (inlang), shared message catalogs in `packages/i18n` |
 
 ## Why one web stack for both UIs
@@ -53,7 +54,7 @@ Same framework, components and themes as the web app, with touch-specific rules:
 | Target size | Designed for 480 × 800 portrait (4.3"–7"); must still work at 320 × 480 (3.5"). |
 | Hit targets | At least 48 × 48 px; primary actions 56 px high and full width. Cold fingers and gloves. |
 | No hover, no small text | All state visible without hover; body text 16 px minimum. |
-| On-screen keyboard | Built into the UI (`simple-keyboard`), because the kiosk has no system keyboard. Text layout for Wi-Fi passwords, numeric layout for IP addresses. Themed, including red. |
+| On-screen keyboard | Built into the UI as our own Svelte component (`packages/ui` `Keyboard`), because the kiosk has no system keyboard. Text layout (letters, two symbol pages) for Wi-Fi passwords, numeric layout for IP addresses. Themed like everything else, including red. A library such as `simple-keyboard` was considered, but its styling fights the theme tokens. |
 | Confirmations | Destructive actions (restart, reboot, shutdown, update) use a hold-to-confirm button or a confirm sheet. |
 | Navigation | Bottom tab bar, icons with labels (icons only below 360 px width). |
 | No scrolling surprises | Each tab fits one screen where possible; lists scroll inside their card. |
@@ -61,8 +62,8 @@ Same framework, components and themes as the web app, with touch-specific rules:
 
 ## Display stack
 
-- `cage` runs one app full-screen without a desktop environment, which suits Pi OS Lite.
-- Portrait: rotate the output in the compositor (`cage -r`, or `wlr-randr --transform 90`). Touch input is mapped to the rotated output by wlroots; verify on the reference panel.
+- `labwc` runs the kiosk without a desktop environment, which suits Pi OS Lite. It is Raspberry Pi OS's own default compositor, packaged and maintained in the Raspberry Pi repository. `cage` was tried first, but it always showed a mouse cursor on the touch-only panel; labwc hides it (`<mouse><hideCursor>`).
+- Portrait: rotate the output with `wlr-randr --transform 90`. Touch is **not** rotated with the output: labwc maps it to the panel (`<touch mapToOutput="DSI-1"/>`) and rotates it with a libinput calibration matrix in its `rc.xml`.
 - The reference panel (Waveshare 4.3inch DSI LCD) needs its device-tree overlay in `/boot/firmware/config.txt`; the installer adds it when the user selects that panel. The exact overlay name and parameters come from the panel vendor's documentation and must be verified for Pi 4 and Pi 5.
 - Brightness: `/sys/class/backlight/*/brightness` when the panel exposes a backlight device; otherwise a software dimming overlay in the UI.
 
@@ -118,3 +119,11 @@ Rules:
   - Fonts: Noto Sans TC is bundled for the console, subset to the characters the catalogs use, to keep the package small. The web app uses the browser's system fonts.
   - The console's on-screen keyboard stays Latin-only. Its text fields (Wi-Fi password, hotspot password, IP addresses) are ASCII in practice, and networks are picked from the scan list rather than typed. A Zhuyin/Cangjie input method is not planned.
   - Number and date formats come from `Intl` with the `zh-TW` locale.
+
+## SvelteKit 3 notes
+
+The console was the first app built, and SvelteKit 3 differs from version 2 in ways that matter for this repo:
+
+- **No `svelte.config.js`.** SvelteKit is configured through its Vite plugin: `sveltekit({ adapter: adapter({ fallback: 'index.html' }) })` in `vite.config.ts`.
+- **`#lib` instead of `$lib`.** Each app declares `"imports": { "#lib": "./src/lib", "#lib/*": "./src/lib/*" }` in its `package.json`. Subpath imports need file extensions: `#lib/api.ts`, `#lib/state.svelte.ts`, `#lib/paraglide/messages.js`.
+- **`tsconfig.json` extends `$app/tsconfig`**, which SvelteKit generates in `node_modules/$app/`.

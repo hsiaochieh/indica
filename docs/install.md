@@ -42,7 +42,7 @@ GitHub Pages sites have a size limit (about 1 GB) and a per-file limit (100 MB).
    - At least 2 GB RAM (warn below 4 GB), enough free disk, internet access.
    - Warn if a desktop environment is installed (it would fight over the display).
 2. **Package source:** add the Indica apt repository and its signing key (`/etc/apt/keyrings`, `signed-by=`).
-3. **Install packages:** write the apt pins for the latest stable release, then `apt install indica`, a meta-package that pulls in PHD2, INDI, the Indica services, `cage`, Chromium, wayvnc, NetworkManager and Avahi.
+3. **Install packages:** write the apt pins for the latest stable release, then `apt install indica`, a meta-package that pulls in PHD2, INDI, the Indica services, `labwc`, Chromium, wayvnc, NetworkManager and Avahi.
 4. **User and permissions:** create the `indica` user and group, enable lingering, install the polkit rules, the backlight udev rule and the sudoers lines for the update and factory-reset helpers.
 5. **Display panel:** ask which panel is attached (or take `--panel`). Add its overlay to `/boot/firmware/config.txt` (after making a backup) and store its rotation and touch settings.
 6. **Network:** set the hostname (`indica` by default), create the hotspot connection profile (`Indica-XXXX`, random password shown on the console), enable auto-hotspot.
@@ -61,6 +61,13 @@ Each supported panel is a small data file (`installer/panels/<id>.conf`): `confi
 | `none` | No display (web app only) | — | Supported: the console UI is not started |
 
 Overlay names and parameters come from each vendor's documentation and are verified on real hardware before a panel is listed as supported.
+
+**Verified so far** (2026-12-12): Waveshare 4.3inch DSI LCD on a Raspberry Pi 4 with Pi OS Lite (Debian 13).
+- Detected without any `config.txt` change (`display_auto_detect=1`): output `DSI-1`, touch controller `ft5x06`, backlight `/sys/class/backlight/10-0045` (0–255).
+- Portrait: `wlr-randr --output DSI-1 --transform 90`.
+- Touch must be rotated separately with the libinput calibration matrix `0 -1 1 1 0 0`, set in labwc's `rc.xml` (`<libinput><device category="touch"><calibrationMatrix>`).
+- Chromium will not make a window narrower than 500 px, but the panel is 480 px wide in portrait. The kiosk scales the output to 0.96 (`wlr-randr --scale`) so a 500 px window fits; Chromium still renders at scale 1, so the image is shrunk by about 4%. The Stage 2 WPE launcher has no such limit.
+- Kiosk compositor: labwc. `cage` always showed a mouse cursor on the touch-only panel, even with a transparent cursor theme and `cursor: none` in the page; labwc's `<mouse><hideCursor>` hides it.
 
 ## Packages
 
