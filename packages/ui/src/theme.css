@@ -1,0 +1,117 @@
+/*
+ * Indica theme tokens, shared by the web app and the console.
+ *
+ * Usage in an app's CSS entry (after `@import "tailwindcss";`):
+ *   @import "@indica/ui/theme.css";
+ *   @source "<path to>/packages/ui/src";
+ *
+ * Themes are switched with data-theme on <html>: light | dark | red.
+ * Red theme rule: only red hues on black. No white, blue or green anywhere,
+ * so state is never shown by color alone (use the label or icon shape too).
+ */
+
+:root,
+[data-theme="dark"] {
+  --background: #0b0d12;
+  --surface: #161a22;
+  --surface-2: #202634;
+  --foreground: #e6e9ef;
+  --muted: #9aa3b5;
+  --border: #2c3344;
+  --primary: #6ea8ff;
+  --primary-foreground: #0b0d12;
+  --success: #4cc38a;
+  --warning: #e8b14a;
+  --danger: #f2655c;
+  --danger-foreground: #0b0d12;
+  --focus: #6ea8ff;
+  --qr-fg: #0b0d12;
+  --qr-bg: #e6e9ef;
+  --overlay: rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --background: #f3f4f7;
+  --surface: #ffffff;
+  --surface-2: #e8eaf0;
+  --foreground: #161a22;
+  --muted: #5b6478;
+  --border: #d5d9e2;
+  --primary: #1f5fd6;
+  --primary-foreground: #ffffff;
+  --success: #15803d;
+  --warning: #a16207;
+  --danger: #c62828;
+  --danger-foreground: #ffffff;
+  --focus: #1f5fd6;
+  --qr-fg: #000000;
+  --qr-bg: #ffffff;
+  --overlay: rgb(0 0 0 / 0.4);
+  color-scheme: light;
+}
+
+[data-theme="red"] {
+  --background: #000000;
+  --surface: #120000;
+  --surface-2: #200100;
+  --foreground: #d4261a;
+  --muted: #8a1a12;
+  --border: #3a0905;
+  --primary: #ff2a1a;
+  --primary-foreground: #000000;
+  --success: #b81d12;
+  --warning: #e0261b;
+  --danger: #ff2a1a;
+  --danger-foreground: #000000;
+  --focus: #ff2a1a;
+  --qr-fg: #000000;
+  --qr-bg: #b3170d;
+  --overlay: rgb(0 0 0 / 0.75);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-focus: var(--focus);
+  --font-sans: "Inter", "Noto Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--background);
+    color: var(--foreground);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Touch UI: no text selection or callouts on long press. */
+  button,
+  [role="button"],
+  [role="switch"] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+}

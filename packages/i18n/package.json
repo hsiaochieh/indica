@@ -1,0 +1,7 @@
+{
+  "name": "@indica/i18n",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Translation catalogs shared by the Indica web app and console (Paraglide JS / inlang)",
+  "files": ["messages", "project.inlang"]
+}
