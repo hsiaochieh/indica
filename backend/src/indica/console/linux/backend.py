@@ -42,6 +42,7 @@ from .run import Runner, run
 from .services import UNITS, ServiceMonitor
 from .stations import hotspot_clients
 from .sysinfo import Backlight, SysInfo
+from .wake import InputWatcher
 
 log = logging.getLogger(__name__)
 
@@ -80,6 +81,7 @@ class LinuxBackend(SimulatedBackend):
         self._network: NetworkState | None = None
         self._versions: dict[ServiceId, str] = {}
         self._screen_on = True
+        self._wake = InputWatcher(self._input_while_off, root)
         self._loops: list[asyncio.Task] = []
 
     # --- lifecycle ------------------------------------------------------------------------
@@ -99,6 +101,7 @@ class LinuxBackend(SimulatedBackend):
     async def stop(self) -> None:
         for task in self._loops:
             task.cancel()
+        self._wake.stop()
         await super().stop()
 
     async def _poll(self, refresh, interval: float) -> None:
@@ -356,14 +359,29 @@ class LinuxBackend(SimulatedBackend):
 
     async def set_screen(self, on: bool) -> None:
         """Screen off: backlight to 0 and, where the compositor supports it, power the output down
-        (DPMS), which also switches off backlights that still glow at brightness 0."""
+        (DPMS), which also switches off backlights that still glow at brightness 0.
+
+        With the output off, Chromium holds taps back until it is on again, so the page cannot
+        wake the screen: a touch is watched for here instead (see wake.py)."""
         self._screen_on = on
         if on:
+            self._wake.stop()
             await self._output_power(True)
             self._apply_backlight()
         else:
             self._apply_backlight()
             await self._output_power(False)
+            self._wake.start()
+
+    def _input_while_off(self) -> None:
+        self._spawn(self._wake_screen())
+
+    async def _wake_screen(self) -> None:
+        if self._screen_on:
+            return
+        log.info("input while the screen is off: waking it")
+        await self.set_screen(True)
+        self.events.publish("screen", {"on": True})
 
     async def _output_power(self, on: bool) -> None:
         if not _find_wayland_display():

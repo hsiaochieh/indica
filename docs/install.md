@@ -43,7 +43,7 @@ GitHub Pages sites have a size limit (about 1 GB) and a per-file limit (100 MB).
    - Warn if a desktop environment is installed (it would fight over the display).
 2. **Package source:** add the Indica apt repository and its signing key (`/etc/apt/keyrings`, `signed-by=`).
 3. **Install packages:** write the apt pins for the latest stable release, then `apt install indica`, a meta-package that pulls in PHD2, INDI, the Indica services, `labwc`, Chromium, wayvnc, NetworkManager and Avahi.
-4. **User and permissions:** create the `indica` user and group, enable lingering, install the polkit rules, the backlight udev rule and the sudoers lines for the update and factory-reset helpers.
+4. **User and permissions:** create the `indica` user and group, add it to the `input` group (the console API wakes the screen on a touch while the panel is off), enable lingering, install the polkit rules, the backlight udev rule and the sudoers lines for the update and factory-reset helpers.
 5. **Display panel:** ask which panel is attached (or take `--panel`). Add its overlay to `/boot/firmware/config.txt` (after making a backup) and store its rotation and touch settings.
 6. **Network:** set the hostname (`indica` by default), create the hotspot connection profile (`Indica-XXXX`, random password shown on the console), enable auto-hotspot.
 7. **Services:** enable `indica-indi`, `indica-phd2`, `indica-phd2-vnc`, `indica-web`, `indica-console-api` and `indica-console-display`. Make the console start on boot instead of the text login on the panel.

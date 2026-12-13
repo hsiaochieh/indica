@@ -41,17 +41,18 @@
   );
 
   // Screen timeout: blank the screen after inactivity, never during an update or reset.
-  // The first tap only wakes the screen; it does not reach the control underneath.
-  let lastActivity = Date.now();
+  // The first tap only wakes the screen; it does not reach the control underneath. While the
+  // panel is off the browser gets no input, so the console API does the waking (event 'screen');
+  // the held-back tap then lands on the overlay below.
   $effect(() => {
     const timer = setInterval(() => {
       const timeout = app.display?.timeoutS ?? 0;
-      if (timeout > 0 && !app.jobRunning && Date.now() - lastActivity > timeout * 1000) app.asleep = true;
+      if (timeout > 0 && !app.jobRunning && Date.now() - app.lastActivity > timeout * 1000) app.asleep = true;
     }, 1000);
     return () => clearInterval(timer);
   });
   function activity() {
-    lastActivity = Date.now();
+    app.lastActivity = Date.now();
   }
   // Turn the panel's backlight off while the screen is blanked, and back on when woken.
   $effect(() => {

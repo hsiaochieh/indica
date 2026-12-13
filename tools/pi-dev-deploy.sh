@@ -166,6 +166,8 @@ loginctl enable-linger "${SUDO_USER:-hct}"
 # Let the console API control the network, power and Indica services (see system/polkit/).
 getent group indica >/dev/null || groupadd --system indica
 usermod -aG indica "${SUDO_USER:-hct}"
+# Read touches, to wake the screen while the panel is off (Chromium gets no input then).
+usermod -aG input "${SUDO_USER:-hct}"
 install -m 644 "$(dirname "$0")/system/polkit/50-indica.rules" /etc/polkit-1/rules.d/50-indica.rules
 echo "Done. Reboot to start the kiosk: sudo reboot"
 EOF

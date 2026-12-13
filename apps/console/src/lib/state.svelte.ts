@@ -22,6 +22,8 @@ class ConsoleState {
   connected = $state(false);
   /** Screen blanked (timeout or the header's screen-off button); the first tap wakes it. */
   asleep = $state(false);
+  /** Last tap or key press (ms), for the screen timeout. */
+  lastActivity = Date.now();
 
   #socket: WebSocket | null = null;
   #retry = 0;
@@ -85,6 +87,13 @@ class ConsoleState {
         this.power = power.state === 'started' ? power : null;
         break;
       }
+      case 'screen':
+        // The console API woke the panel on a touch (the browser gets no input while it is off).
+        if ((event.data as { on: boolean }).on && this.asleep) {
+          this.lastActivity = Date.now();
+          this.asleep = false;
+        }
+        break;
     }
   }
 }

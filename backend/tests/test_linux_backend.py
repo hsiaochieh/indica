@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,7 @@ from indica.console.linux.nm import split_terse
 from indica.console.linux.run import Result
 from indica.console.linux.services import ServiceMonitor, parse_show, unit_state
 from indica.console.linux.sysinfo import Backlight, SysInfo
+from indica.console.linux.wake import input_devices
 from indica.console.models import (
     ConnectRequest,
     DisplayUpdate,
@@ -388,3 +390,62 @@ def test_wayland_socket_is_found_when_it_appears_later(
     import os
 
     assert os.environ["WAYLAND_DISPLAY"] == "wayland-1"
+
+
+def _fake_input(root: Path, name: str, ev: str) -> Path:
+    """An input device: its sysfs capabilities and a FIFO standing in for /dev/input/<name>."""
+    caps = root / "sys/class/input" / name / "device/capabilities/ev"
+    caps.parent.mkdir(parents=True, exist_ok=True)
+    caps.write_text(ev + "\n")
+    dev = root / "dev/input" / name
+    dev.parent.mkdir(parents=True, exist_ok=True)
+    os.mkfifo(dev)
+    return dev
+
+
+def test_input_devices_skip_switch_only(root: Path) -> None:
+    _fake_input(root, "event0", "b")  # touchscreen: EV_SYN, EV_KEY, EV_ABS
+    _fake_input(root, "event2", "21")  # HDMI jack: EV_SYN, EV_SW
+    assert [p.name for p in input_devices(root)] == ["event0"]
+
+
+def test_touch_while_screen_off_wakes_it(backend: LinuxBackend, root: Path, pi: FakePi) -> None:
+    """Chromium gets no input while the output is off, so the API wakes the screen on a touch."""
+    touch = _fake_input(root, "event0", "b")
+    raw = root / "sys/class/backlight/10-0045/brightness"
+    events: list = []
+
+    async def scenario() -> None:
+        async with backend.events.subscribe() as queue:
+            backend._wake.grace = 0.2
+            await backend.set_screen(False)
+            assert backend._wake.watching and raw.read_text() == "0"
+            writer = os.open(touch, os.O_WRONLY | os.O_NONBLOCK)
+            try:
+                os.write(writer, b"\0" * 24)  # the finger lifting off the screen-off button
+                await asyncio.sleep(0.1)
+                assert backend._wake.watching and queue.empty()
+                await asyncio.sleep(0.15)
+                os.write(writer, b"\0" * 24)  # a tap to wake
+                events.append(await asyncio.wait_for(queue.get(), 2))
+            finally:
+                os.close(writer)
+            await asyncio.sleep(0)
+
+    asyncio.run(scenario())
+    assert (events[0].type, events[0].data) == ("screen", {"on": True})
+    assert pi.calls[-1] == ("wlopm", "--on", "DSI-1")
+    assert raw.read_text() != "0"
+    assert not backend._wake.watching
+
+
+def test_screen_on_stops_watching(backend: LinuxBackend, root: Path) -> None:
+    _fake_input(root, "event0", "b")
+
+    async def scenario() -> None:
+        await backend.set_screen(False)
+        assert backend._wake.watching
+        await backend.set_screen(True)
+        assert not backend._wake.watching
+
+    asyncio.run(scenario())

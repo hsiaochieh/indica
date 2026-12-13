@@ -288,5 +288,5 @@ class Job(ApiModel):
 
 
 class Event(ApiModel):
-    type: Literal["status", "network", "display", "updates", "job", "power"]
+    type: Literal["status", "network", "display", "updates", "job", "power", "screen"]
     data: dict
