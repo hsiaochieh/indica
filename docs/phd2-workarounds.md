@@ -31,7 +31,7 @@ Source references (`file.cpp:line`) are to the PHD2 source tree ([OpenPHDGuiding
  DSI touch screen                     Browser (phone / tablet / laptop)
         │                                        │ HTTP + WebSocket
  ┌──────┴────────┐                    ┌──────────┴───────────────────────┐
- │ cage (DRM)    │                    │ Web app backend (on the Pi)      │
+ │ labwc (DRM)   │                    │ Web app backend (on the Pi)      │
  │  console      │                    │  - JSON-RPC client → PHD2 :4400  │
  └───────────────┘                    │  - INDI client                   │
                                       │  - edits PHD2 config / darks     │
@@ -50,7 +50,7 @@ Only one compositor can own the DSI panel, and PHD2 never needs to be on it, so 
 
 | Service | Runs | Purpose |
 |---|---|---|
-| `indica-console-display.service` | `cage` + Chromium kiosk on the DSI panel (DRM backend) | The always-on touch console. |
+| `indica-console-display.service` | `labwc` + Chromium kiosk on the DSI panel (DRM backend) | The always-on touch console. |
 | `indica-phd2.service` | `cage -- phd2` with `WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1` | PHD2's GUI on an invisible display. |
 | `wayvnc` (optional) | Attached to the PHD2 compositor | Escape hatch: view and click PHD2's GUI from a laptop for recovery. |
 

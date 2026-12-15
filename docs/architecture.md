@@ -8,7 +8,7 @@ This describes Stage 1. Stage 2 changes are listed in [roadmap.md](roadmap.md#st
  Pi touchscreen (portrait)        Phone / tablet / laptop               NINA, SGP, … (PC)
         │                                  │ HTTP + WebSocket (80)          │         │
  ┌──────┴──────────────┐    ┌──────────────┴─────────────────────┐          │         │
- │ cage (DRM)          │    │ indica-web (Python)                │          │         │
+ │ labwc (DRM)         │    │ indica-web (Python)                │          │         │
  │  Chromium kiosk     │    │  - serves the web app (i18n)       │          │         │
  │  → console UI       │    │  - INDI client, command queues     │          │         │
  └──────┬──────────────┘    │  - PHD2 status (listen only)       │          │         │
@@ -44,7 +44,7 @@ This describes Stage 1. Stage 2 changes are listed in [roadmap.md](roadmap.md#st
 | **Web backend** | Python (FastAPI). Serves the web app; talks to INDI; listens to PHD2's events; proxies the PHD2 desktop; runs the command queues, backup and restore. | `indica-web.service` |
 | **Web app** | Static single-page app served by the web backend. Responsive for desktop and mobile. Translatable. | (browser) |
 | **Console API** | Python (FastAPI), bound to `127.0.0.1` only. Health checks, Wi-Fi, hotspot, display, password, reboot/shutdown/update, factory reset. | `indica-console-api.service` |
-| **Console UI** | Static single-page app shown full-screen on the touchscreen by Chromium in `cage`, in portrait. | `indica-console-display.service` |
+| **Console UI** | Static single-page app shown full-screen on the touchscreen by Chromium in `labwc` (Raspberry Pi OS's own Wayland compositor), in portrait. | `indica-console-display.service` |
 
 Both Python services are one package (`backend/indica`) with two entry points, so they share the INDI and PHD2 clients.
 
@@ -90,7 +90,7 @@ Switching profiles restarts indiserver's drivers with the new list. PHD2's own p
 
 - A dedicated user `indica` runs PHD2, wayvnc, indiserver and both Python services. It owns PHD2's config (`~/.PHDGuidingV2`) and data folders and INDI's driver configs (`~/.indi`).
 - Nothing runs as root. Privileged actions are granted narrowly:
-  - polkit rules let `indica` start, stop and restart only the `indica-*` units, reboot and power off, set the system time, and manage NetworkManager connections.
+  - polkit rules (`system/polkit/50-indica.rules`) let the `indica` group start, stop and restart only the `indica-*` units, reboot and power off, and manage NetworkManager connections. Setting the system time is still to be added.
   - A udev rule gives the `indica` group write access to `/sys/class/backlight/*/brightness`.
   - Updates and factory reset go through root-owned helper scripts (`/usr/lib/indica/update`, `/usr/lib/indica/factory-reset`), each allowed by one sudoers line.
 

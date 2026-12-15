@@ -7,7 +7,7 @@ Turn a Raspberry Pi with a small touchscreen into a self-contained astrophotogra
 - A **web app** for phones, tablets and laptops: control every INDI device, see PHD2's status and use PHD2's own GUI in the browser. Full PHD2 control in the web app comes in Stage 2.
 - A **console** on the Pi's touchscreen for health checks, Wi-Fi and hotspot, system controls and display settings.
 
-> Status: design phase. Nothing is installable yet.
+> Status: early development. The touchscreen console runs against a simulated Pi; nothing is installable yet.
 
 ## Install (planned)
 
@@ -34,6 +34,33 @@ curl -sSL https://<owner>.github.io/indica/install.sh | bash
 | [docs/console-ui.md](docs/console-ui.md) | Console tabs and screen designs |
 | [docs/phd2.md](docs/phd2.md) | PHD2 in Stage 1: running on the Pi, driven by NINA, set up through its GUI in the browser |
 | [docs/phd2-workarounds.md](docs/phd2-workarounds.md) | Reference for Stage 2: controlling the official PHD2 from a web app, and workarounds for features without an API |
+
+## Development
+
+Everything runs in Docker; nothing else needs to be installed on the host.
+
+```bash
+docker compose run --rm dev pnpm install      # first time, and after dependency changes
+docker compose up                             # console UI on http://localhost:5173
+```
+
+The console API runs with a **simulated Pi** (`INDICA_BACKEND=simulated`): services, Wi-Fi, hotspot, backlight and updates are all in memory, so no Raspberry Pi is needed. A few behaviors to know:
+
+- The INDI server starts in the *failed* state, so the Restart button is visible.
+- Connecting to a Wi-Fi network fails when the password starts with `wrong`.
+- PHD2 is guiding, so updates ask before interrupting it.
+
+On a Raspberry Pi, the console API uses the real system (`INDICA_BACKEND=linux`): systemd service status, `/proc` and `/sys` vitals, the panel backlight and DPMS, NetworkManager for Wi-Fi, static IP and hotspot, and reboot/shutdown. Updates and factory reset are still simulated there. `tools/pi-dev-deploy.sh user@host` builds and deploys the console to a Pi for testing (labwc kiosk); the first time it prints a one-off `sudo` step that installs packages and the polkit rule in `system/polkit/`.
+
+Checks:
+
+```bash
+docker compose run --rm dev sh -c "cd backend && uv run pytest && uv run ruff check ."
+docker compose run --rm dev pnpm --filter @indica/console check
+docker compose run --rm dev pnpm --filter @indica/console build
+```
+
+Screenshots and smoke tests of the console (with `docker compose up` running) are produced by `tools/console_screenshots.py`; see the file for the command. Output goes to `test-results/console/`.
 
 ## Repository layout (planned)
 

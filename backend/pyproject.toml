@@ -1,0 +1,42 @@
+[project]
+name = "indica"
+version = "0.1.0"
+description = "Indica: INDI hub with an Alpaca API, PHD2, web app and touchscreen console"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+]
+
+[project.scripts]
+indica-console-api = "indica.console.__main__:main"
+
+[dependency-groups]
+dev = [
+    "httpx2",
+    "pytest>=8.3",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/indica"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC"]
+# Command runners and probes take a per-call timeout and kill the subprocess or close the
+# socket when it expires; asyncio.timeout() at call sites would not do that.
+ignore = ["ASYNC109"]

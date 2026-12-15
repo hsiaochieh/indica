@@ -1,0 +1,50 @@
+# Development stack. Nothing needs to be installed on the host except Docker.
+#
+#   docker compose run --rm dev pnpm install      # first time, and after dependency changes
+#   docker compose up                             # console UI on http://localhost:5173
+#
+# The console API runs with the simulated backend, so no Raspberry Pi is needed.
+
+x-dev: &dev
+  build:
+    context: .
+    dockerfile: docker/dev.Dockerfile
+  image: indica-dev
+  working_dir: /work
+  volumes:
+    - .:/work
+    - venv:/venv
+    - pnpm-store:/pnpm
+    - corepack:/root/.cache/node/corepack
+  environment:
+    INDICA_BACKEND: simulated
+    INDICA_STATE_DIR: /work/.dev-state
+
+services:
+  # One-off commands: docker compose run --rm dev <command>
+  dev:
+    <<: *dev
+    profiles: ["tools"]
+
+  console-api:
+    <<: *dev
+    command: >
+      sh -c "cd backend && uv sync --frozen &&
+             uv run uvicorn indica.console.app:app --host 0.0.0.0 --port 8081 --reload"
+    ports:
+      - "127.0.0.1:8081:8081"
+
+  console:
+    <<: *dev
+    command: pnpm --filter @indica/console dev --host 0.0.0.0 --port 5173
+    environment:
+      INDICA_CONSOLE_API: http://console-api:8081
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - console-api
+
+volumes:
+  venv:
+  pnpm-store:
+  corepack:

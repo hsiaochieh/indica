@@ -25,12 +25,12 @@ M3 and M4 can run in parallel once M1 is done.
 
 ### Hardware and integration checks (part of M1)
 
-1. The Waveshare 4.3inch DSI LCD's boot configuration on Pi 4 and Pi 5.
-2. Portrait rotation, with touch input following the rotated screen.
+1. The Waveshare 4.3inch DSI LCD's boot configuration on Pi 4 and Pi 5. *Pi 4: done, auto-detected ([install.md](install.md#panels)).*
+2. Portrait rotation, with touch input following the rotated screen. *Pi 4: done; touch needs its own libinput calibration matrix.*
 3. Brightness through the panel's backlight device, or the software dimming fallback.
 4. PHD2 on the invisible `cage` display as a service (the draft unit in [phd2-workarounds.md §1](phd2-workarounds.md#1-display-two-compositors)), at a usable resolution (for example 1280 × 800).
 5. wayvnc on that display, bound to localhost, and noVNC through the web backend's WebSocket proxy, on a laptop and a phone.
-6. Hotspot and auto-fallback with the Pi 4 and Pi 5 Wi-Fi.
+6. Hotspot and auto-fallback with the Pi 4 and Pi 5 Wi-Fi. *Pi 4: hotspot on/off and connected-device list done; auto-fallback not yet tried on hardware.*
 7. Memory use with everything running on a 2 GB board.
 8. `indipyclient`, or our own small INDI client.
 9. Pi OS's PHD2 and INDI packages: which drivers are missing, and whether `indi_alpaca_server` is included.
@@ -83,7 +83,7 @@ The PHD2 desktop (noVNC) stays available as a fallback.
 
 Replace Chromium on the touchscreen with a small launcher of our own on WPE WebKit's WPEPlatform API (`cog`, WPE's ready-made launcher, is reportedly at end of life).
 
-- **Why:** much lower memory use than Chromium, which matters next to PHD2 and indiserver on 2 GB boards; and WPEPlatform's DRM backend can drive the panel directly, so the console may not need `cage`.
+- **Why:** much lower memory use than Chromium, which matters next to PHD2 and indiserver on 2 GB boards; and WPEPlatform's DRM backend can drive the panel directly, so the console may not need a compositor (labwc) at all.
 - **Scope:** a small C program that opens one full-screen web view on `http://127.0.0.1:8081`, with:
   - portrait rotation, with touch input mapped to the rotated screen
   - screen blanking and wake-on-touch
