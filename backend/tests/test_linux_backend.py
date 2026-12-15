@@ -392,6 +392,26 @@ def test_wayland_socket_is_found_when_it_appears_later(
     assert os.environ["WAYLAND_DISPLAY"] == "wayland-1"
 
 
+def test_wayland_runtime_dir_defaults_to_the_users(wayland: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """As a system service there is no XDG_RUNTIME_DIR; the kiosk's is /run/user/<uid>, and it is
+    exported for wlopm."""
+    import os
+
+    monkeypatch.delenv("XDG_RUNTIME_DIR")
+    real_path = Path
+    seen: list[str] = []
+
+    def fake_path(p: str) -> Path:
+        seen.append(str(p))
+        return wayland if str(p) == f"/run/user/{os.getuid()}" else real_path(p)
+
+    monkeypatch.setattr("indica.console.linux.backend.Path", fake_path)
+    assert _find_wayland_display()
+    assert seen[0] == f"/run/user/{os.getuid()}"
+    assert os.environ["XDG_RUNTIME_DIR"] == f"/run/user/{os.getuid()}"
+    assert os.environ["WAYLAND_DISPLAY"] == "wayland-0"
+
+
 def _fake_input(root: Path, name: str, ev: str) -> Path:
     """An input device: its sysfs capabilities and a FIFO standing in for /dev/input/<name>."""
     caps = root / "sys/class/input" / name / "device/capabilities/ev"

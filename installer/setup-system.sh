@@ -1,0 +1,96 @@
+#!/bin/sh
+# Set up Indica's system layer from a staged source tree. Run as root:
+#
+#   sudo sh installer/setup-system.sh [--dev] <stage-dir>
+#
+# <stage-dir> holds backend/ (Python package), console/ (console UI build) and system/.
+# Until the .deb packages exist, this does what they and install.sh will do (docs/install.md,
+# steps 4 and 7): the indica user and its permissions, the backend in /opt/indica, the console UI
+# in /usr/share/indica, and the services. Safe to run again: every step checks or replaces.
+#
+# --dev  turns on Chromium's DevTools port for tools/pi-kiosk-probe.py.
+set -eu
+
+dev=0
+if [ "${1:-}" = --dev ]; then dev=1; shift; fi
+stage="${1:?usage: $0 [--dev] <stage-dir>}"
+stage="$(cd "$stage" && pwd)"
+[ "$(id -u)" = 0 ] || { echo "run as root (sudo)" >&2; exit 1; }
+for d in backend console system; do
+  [ -d "$stage/$d" ] || { echo "missing $stage/$d" >&2; exit 1; }
+done
+sys="$stage/system"
+
+step() { echo "==> $*"; }
+
+step "Packages"
+pkgs="labwc chromium wlr-randr wlopm iw fonts-noto-cjk python3-venv"
+missing=""
+for p in $pkgs; do
+  dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "install ok installed" || missing="$missing $p"
+done
+if [ -n "$missing" ]; then
+  apt-get update
+  # shellcheck disable=SC2086
+  DEBIAN_FRONTEND=noninteractive apt-get install -y $missing
+fi
+
+step "User indica"
+getent group indica >/dev/null || groupadd --system indica
+if ! id indica >/dev/null 2>&1; then
+  useradd --system --gid indica --home-dir /var/lib/indica --create-home \
+    --shell /usr/sbin/nologin --comment "Indica services" indica
+fi
+# input: wake the screen on a touch while the panel is off. video, render: the kiosk's display.
+usermod -aG input,video,render indica
+# Keep the user's runtime directory (/run/user/<uid>) from boot, for services without a login.
+loginctl enable-linger indica
+
+step "Permissions"
+install -m 644 "$sys/polkit/50-indica.rules" /etc/polkit-1/rules.d/50-indica.rules
+install -m 644 "$sys/udev/90-indica-backlight.rules" /etc/udev/rules.d/90-indica-backlight.rules
+udevadm control --reload
+udevadm trigger --action=add --subsystem-match=backlight
+install -m 644 "$sys/pam/indica-kiosk" /etc/pam.d/indica-kiosk
+
+step "Backend in /opt/indica"
+[ -x /opt/indica/venv/bin/python ] || python3 -m venv /opt/indica/venv
+/opt/indica/venv/bin/pip install -q --upgrade pip
+/opt/indica/venv/bin/pip install -q --force-reinstall --no-deps "$stage/backend"
+/opt/indica/venv/bin/pip install -q "$stage/backend"
+
+step "Console UI and kiosk"
+rm -rf /usr/share/indica/console.new
+mkdir -p /usr/share/indica
+cp -R "$stage/console" /usr/share/indica/console.new
+rm -rf /usr/share/indica/console
+mv /usr/share/indica/console.new /usr/share/indica/console
+install -D -m 755 "$sys/kiosk/kiosk" /usr/lib/indica/kiosk
+install -D -m 644 "$sys/labwc/rc.xml" /etc/indica/labwc/rc.xml
+install -D -m 644 "$sys/labwc/autostart" /etc/indica/labwc/autostart
+# Panel settings are the user's: written once, kept on later runs.
+[ -f /etc/indica/display.conf ] || install -m 644 "$sys/display.conf" /etc/indica/display.conf
+sed -i "s/^INDICA_KIOSK_DEVTOOLS=.*/INDICA_KIOSK_DEVTOOLS=$dev/" /etc/indica/display.conf
+
+step "Services"
+install -m 644 "$sys/systemd/"indica-*.service /etc/systemd/system/
+systemctl daemon-reload
+# The console replaces the text login on the touchscreen (tty1).
+if command -v raspi-config >/dev/null; then
+  raspi-config nonint do_boot_behaviour B1   # console, no auto-login
+fi
+systemctl disable getty@tty1.service 2>/dev/null || true
+systemctl enable indica-console-api.service indica-console-display.service
+systemctl restart indica-console-api.service
+systemctl restart indica-console-display.service
+
+step "Checking the console API"
+for _ in $(seq 1 30); do
+  if /opt/indica/venv/bin/python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/healthz')" 2>/dev/null; then
+    echo "console API is up"
+    exit 0
+  fi
+  sleep 1
+done
+echo "console API did not start; see: journalctl -u indica-console-api" >&2
+exit 1

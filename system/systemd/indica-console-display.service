@@ -1,0 +1,33 @@
+# The console on the touchscreen: labwc on tty1 in its own login session as the indica user,
+# showing the console UI in a Chromium kiosk (/usr/lib/indica/kiosk, started by labwc's autostart).
+# The PAM session (/etc/pam.d/indica-kiosk) registers with logind, which gives labwc the seat
+# (DRM and input devices) and creates the user's runtime directory for the Wayland socket.
+[Unit]
+Description=Indica console on the touchscreen
+Documentation=https://github.com/hsiaochieh/indica/blob/main/docs/install.md
+After=systemd-user-sessions.service getty@tty1.service indica-console-api.service
+Wants=indica-console-api.service
+Conflicts=getty@tty1.service
+ConditionPathExists=/dev/tty1
+
+[Service]
+User=indica
+PAMName=indica-kiosk
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+WorkingDirectory=~
+# Panel settings: INDICA_OUTPUT, INDICA_ROTATION; INDICA_KIOSK_DEVTOOLS=1 for development.
+EnvironmentFile=-/etc/indica/display.conf
+ExecStart=/usr/bin/labwc --config-dir /etc/indica/labwc
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

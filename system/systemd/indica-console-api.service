@@ -1,0 +1,22 @@
+[Unit]
+Description=Indica console API
+Documentation=https://github.com/hsiaochieh/indica/blob/main/docs/architecture.md
+After=network.target NetworkManager.service
+
+[Service]
+User=indica
+Group=indica
+Environment=INDICA_BACKEND=linux
+Environment=INDICA_CONSOLE_STATIC=/usr/share/indica/console
+Environment=INDICA_STATE_DIR=/var/lib/indica/console
+# Panel settings: INDICA_OUTPUT (e.g. DSI-1), INDICA_BACKLIGHT (sysfs path, default: the first one).
+EnvironmentFile=-/etc/indica/display.conf
+StateDirectory=indica/console
+ExecStart=/opt/indica/venv/bin/indica-console-api
+Restart=on-failure
+RestartSec=2
+# Not NoNewPrivileges: the update and factory-reset helpers will run through sudo.
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

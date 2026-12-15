@@ -1,0 +1,8 @@
+# PAM session for indica-console-display.service, installed to /etc/pam.d/indica-kiosk.
+# No authentication: systemd starts the session for the indica user. pam_systemd registers it
+# with logind, so labwc gets the seat and the user's runtime directory.
+auth     required pam_permit.so
+account  required pam_unix.so
+session  required pam_unix.so
+session  required pam_systemd.so
+session  optional pam_env.so

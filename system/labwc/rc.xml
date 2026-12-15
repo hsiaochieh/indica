@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!-- labwc configuration for the Indica console (indica-console-display.service).
+     Installed to /etc/indica/labwc/rc.xml. See labwc-config(5).
+     The touch settings are for the reference panel (Waveshare 4.3" DSI LCD, portrait). -->
+<labwc_config>
+  <mouse>
+    <!-- Hide the cursor when idle; on the touch-only panel it stays hidden. -->
+    <hideCursor>yes</hideCursor>
+    <hideCursorDelay>1000</hideCursorDelay>
+  </mouse>
+  <touch deviceName="" mapToOutput="DSI-1" mouseEmulation="no" />
+  <libinput>
+    <!-- The panel's touch controller reports landscape coordinates; rotate them to match the
+         portrait screen (wlr-randr transform 90). -->
+    <device category="touch">
+      <calibrationMatrix>0 -1 1 1 0 0</calibrationMatrix>
+    </device>
+  </libinput>
+  <windowRules>
+    <windowRule identifier="*" serverDecoration="no" />
+  </windowRules>
+</labwc_config>

@@ -421,10 +421,12 @@ def _find_wayland_display() -> bool:
     """Point WAYLAND_DISPLAY at the kiosk compositor's socket; True if one exists.
 
     Checked at every use, not once: at boot this service starts before labwc creates its socket,
-    and labwc may be restarted later."""
-    runtime = os.environ.get("XDG_RUNTIME_DIR")
-    if not runtime:
+    and labwc may be restarted later. As a system service the console API has no XDG_RUNTIME_DIR;
+    the kiosk runs as the same user, so its socket is in that user's runtime directory."""
+    runtime = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+    if not Path(runtime).is_dir():
         return False
+    os.environ["XDG_RUNTIME_DIR"] = runtime  # wlopm needs both variables
     current = os.environ.get("WAYLAND_DISPLAY")
     if current and (Path(runtime) / current).exists():
         return True

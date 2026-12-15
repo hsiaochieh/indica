@@ -1,0 +1,42 @@
+#!/bin/sh
+# The console kiosk, installed to /usr/lib/indica/kiosk and started by labwc's autostart
+# (/etc/indica/labwc/autostart) inside indica-console-display.service.
+#
+# Waits for the console API, turns the output to portrait, then shows the console in Chromium,
+# restarting Chromium if it exits. Settings come from /etc/indica/display.conf:
+#   INDICA_OUTPUT           output name (default DSI-1)
+#   INDICA_ROTATION         wlr-randr transform for portrait (default 90)
+#   INDICA_KIOSK_DEVTOOLS=1 open Chromium's DevTools port on 127.0.0.1:9222 (development only;
+#                           tools/pi-kiosk-probe.py)
+
+output="${INDICA_OUTPUT:-DSI-1}"
+url='http://127.0.0.1:8081/status?kiosk'
+
+for _ in $(seq 1 30); do
+  python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/healthz')" 2>/dev/null && break
+  sleep 1
+done
+
+wlr-randr --output "$output" --transform "${INDICA_ROTATION:-90}" || true
+
+# Chromium will not make a window narrower than 500 px. On narrower screens (480 px in portrait
+# on an 800x480 panel) scale the output so it is 500 logical px wide.
+mode=$(wlr-randr | awk '/current/ { print $1; exit }')   # e.g. 800x480
+w=${mode%x*}; h=${mode#*x}
+short=$(( w < h ? w : h ))
+if [ "$short" -gt 0 ] && [ "$short" -lt 500 ]; then
+  wlr-randr --output "$output" --scale "$(awk "BEGIN { printf \"%.4f\", $short / 500 }")" || true
+fi
+
+devtools=""
+[ "${INDICA_KIOSK_DEVTOOLS:-0}" = 1 ] && devtools="--remote-debugging-port=9222"
+
+# Restart Chromium if it exits, for as long as this compositor session lives.
+while [ -S "${XDG_RUNTIME_DIR}/${WAYLAND_DISPLAY:-wayland-0}" ]; do
+  # shellcheck disable=SC2086 # $devtools is empty or one flag
+  chromium --kiosk --ozone-platform=wayland --noerrdialogs --disable-infobars --no-first-run \
+    --password-store=basic --disable-pinch --overscroll-history-navigation=0 \
+    --disable-features=Translate --check-for-update-interval=31536000 \
+    $devtools "$url"
+  sleep 1
+done

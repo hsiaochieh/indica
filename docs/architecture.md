@@ -91,7 +91,9 @@ Switching profiles restarts indiserver's drivers with the new list. PHD2's own p
 - A dedicated user `indica` runs PHD2, wayvnc, indiserver and both Python services. It owns PHD2's config (`~/.PHDGuidingV2`) and data folders and INDI's driver configs (`~/.indi`).
 - Nothing runs as root. Privileged actions are granted narrowly:
   - polkit rules (`system/polkit/50-indica.rules`) let the `indica` group start, stop and restart only the `indica-*` units, reboot and power off, and manage NetworkManager connections. Setting the system time is still to be added.
-  - A udev rule gives the `indica` group write access to `/sys/class/backlight/*/brightness`.
+  - A udev rule (`system/udev/90-indica-backlight.rules`) gives the `indica` group write access to `/sys/class/backlight/*/brightness`.
+  - The `indica` user is in the `input` group, so the console API can wake the screen on a touch while the panel is off.
+  - The kiosk (`indica-console-display`) runs labwc on tty1 in a logind session of its own (PAM service `indica-kiosk`, `system/pam/`), which gives it the seat without a login prompt or auto-login. The console API, a system service, finds labwc's Wayland socket in the same user's runtime directory (`/run/user/<uid>`, kept from boot by lingering).
   - Updates and factory reset go through root-owned helper scripts (`/usr/lib/indica/update`, `/usr/lib/indica/factory-reset`), each allowed by one sudoers line.
 
 ### Web app password

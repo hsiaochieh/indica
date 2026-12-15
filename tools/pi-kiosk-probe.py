@@ -1,10 +1,11 @@
-"""Inspect the development kiosk on the Pi through Chromium's DevTools port (127.0.0.1:9222).
+"""Inspect the kiosk on the Pi through Chromium's DevTools port (127.0.0.1:9222, opened when
+/etc/indica/display.conf has INDICA_KIOSK_DEVTOOLS=1, as tools/pi-dev-deploy.sh sets it).
 
 Prints viewport and screen metrics and saves a screenshot of what Chromium renders.
 Runs on the Pi with the backend's virtualenv (which has `websockets`):
 
-    scp tools/pi-kiosk-probe.py hct@pi:indica/
-    ssh hct@pi indica/venv/bin/python indica/pi-kiosk-probe.py /tmp/kiosk.png
+    scp tools/pi-kiosk-probe.py hct@pi:
+    ssh hct@pi /opt/indica/venv/bin/python pi-kiosk-probe.py /tmp/kiosk.png
 """
 
 from __future__ import annotations

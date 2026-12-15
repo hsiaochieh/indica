@@ -1,0 +1,3 @@
+# Let the indica group set the panel brightness (the console API's brightness and screen off).
+# Installed to /etc/udev/rules.d/90-indica-backlight.rules.
+ACTION=="add", SUBSYSTEM=="backlight", RUN+="/bin/chgrp indica /sys%p/brightness", RUN+="/bin/chmod g+w /sys%p/brightness"

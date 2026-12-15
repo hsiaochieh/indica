@@ -1,0 +1,3 @@
+# labwc autostart for the Indica console (indica-console-display.service).
+# Installed to /etc/indica/labwc/autostart. Output goes to the journal.
+/usr/lib/indica/kiosk &

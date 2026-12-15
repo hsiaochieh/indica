@@ -43,10 +43,10 @@ GitHub Pages sites have a size limit (about 1 GB) and a per-file limit (100 MB).
    - Warn if a desktop environment is installed (it would fight over the display).
 2. **Package source:** add the Indica apt repository and its signing key (`/etc/apt/keyrings`, `signed-by=`).
 3. **Install packages:** write the apt pins for the latest stable release, then `apt install indica`, a meta-package that pulls in PHD2, INDI, the Indica services, `labwc`, Chromium, wayvnc, NetworkManager and Avahi.
-4. **User and permissions:** create the `indica` user and group, add it to the `input` group (the console API wakes the screen on a touch while the panel is off), enable lingering, install the polkit rules, the backlight udev rule and the sudoers lines for the update and factory-reset helpers.
+4. **User and permissions:** create the `indica` system user and group (home `/var/lib/indica`, no login shell), add it to the `input` group (the console API wakes the screen on a touch while the panel is off) and to `video` and `render`, enable lingering, install the polkit rules, the backlight udev rule, the kiosk's PAM service and the sudoers lines for the update and factory-reset helpers.
 5. **Display panel:** ask which panel is attached (or take `--panel`). Add its overlay to `/boot/firmware/config.txt` (after making a backup) and store its rotation and touch settings.
 6. **Network:** set the hostname (`indica` by default), create the hotspot connection profile (`Indica-XXXX`, random password shown on the console), enable auto-hotspot.
-7. **Services:** enable `indica-indi`, `indica-phd2`, `indica-phd2-vnc`, `indica-web`, `indica-console-api` and `indica-console-display`. Make the console start on boot instead of the text login on the panel.
+7. **Services:** enable `indica-indi`, `indica-phd2`, `indica-phd2-vnc`, `indica-web`, `indica-console-api` and `indica-console-display`. Make the console start on boot instead of the text login on the panel: turn off auto-login (`raspi-config nonint do_boot_behaviour B1`) and disable `getty@tty1`.
 8. **Finish:** print the web app URL, and offer to reboot (needed when the panel overlay changed).
 
 ## Panels
@@ -68,7 +68,23 @@ Overlay names and parameters come from each vendor's documentation and are verif
 - Touch must be rotated separately with the libinput calibration matrix `0 -1 1 1 0 0`, set in labwc's `rc.xml` (`<libinput><device category="touch"><calibrationMatrix>`).
 - Chromium will not make a window narrower than 500 px, but the panel is 480 px wide in portrait. The kiosk scales the output to 0.96 (`wlr-randr --scale`) so a 500 px window fits; Chromium still renders at scale 1, so the image is shrunk by about 4%. The Stage 2 WPE launcher has no such limit.
 - Screen off: brightness 0 still glows on this panel (`rpi_touchscreen_attiny` backlight). The console powers the output down with `wlopm --off DSI-1` (DPMS, supported by labwc) and sets brightness 0; touch still works, so a tap wakes it.
+- Touch sometimes does not come up at power-on (seen 2026-12-15): the `ft5x06` driver loads and the chip answers over I²C without errors, but it reports no touches. A reboot or a driver rebind does not help; another power cycle does. Check the panel's flex cables if it recurs. To test touch below the UI: `sudo evtest /dev/input/event0`.
 - Kiosk compositor: labwc. `cage` always showed a mouse cursor on the touch-only panel, even with a transparent cursor theme and `cursor: none` in the page; labwc's `<mouse><hideCursor>` hides it.
+
+## Installed files
+
+Steps 4 and 7 already exist as `installer/setup-system.sh`, which `tools/pi-dev-deploy.sh` runs on a development Pi; the `.deb` packages and `install.sh` will take its parts over.
+
+| Path | What |
+|---|---|
+| `/opt/indica/venv` | Python backend (virtual environment) |
+| `/usr/share/indica/console` | Console UI build |
+| `/usr/lib/indica/kiosk` | Kiosk launcher: waits for the console API, rotates the output, runs Chromium |
+| `/etc/indica/labwc/` | labwc configuration for the kiosk (`rc.xml` with the panel's touch matrix, `autostart`) |
+| `/etc/indica/display.conf` | Panel settings: output, rotation, backlight, DevTools port (development). Written once, kept on upgrades |
+| `/var/lib/indica` | Home of the `indica` user; `console/` holds the console API's settings |
+| `/etc/systemd/system/indica-*.service` | Services (`/lib/systemd/system` once packaged) |
+| `/etc/polkit-1/rules.d/50-indica.rules`, `/etc/udev/rules.d/90-indica-backlight.rules`, `/etc/pam.d/indica-kiosk` | Permissions |
 
 ## Packages
 
