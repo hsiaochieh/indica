@@ -14,7 +14,7 @@ The web app does **not** control PHD2 in Stage 1; it shows its status and embeds
 | # | Milestone | Done when |
 |---|---|---|
 | M0 | **Repository and CI** | Monorepo builds (pnpm workspace, Python package with `uv`); lint and tests run in CI; arm64 build job for packages. |
-| M1 | **System layer** | systemd units; indiserver with FIFO control and the Alpaca bridge; PHD2 on an invisible `cage` display with wayvnc on localhost; polkit/udev rules. A Pi boots into running services with no UI; NINA guides through PHD2 on the Pi and reaches the gear over Alpaca. Hardware checks below are done. |
+| M1 | **System layer** | systemd units; indiserver with FIFO control and the Alpaca bridge; PHD2 on an invisible display (headless labwc) with wayvnc on localhost; polkit/udev rules. A Pi boots into running services with no UI; NINA guides through PHD2 on the Pi and reaches the gear over Alpaca. Hardware checks below are done. |
 | M2 | **Installer and releases** | `install.sh` sets up a fresh Pi OS Lite on Pi 4 and Pi 5 with the reference panel; re-running is safe. Release manifests, apt pinning, update and factory-reset helpers. |
 | M3 | **Console** | All four tabs ([console-ui.md](console-ui.md)): health and restart, Wi-Fi, static IP, hotspot with auto-fallback, theme, brightness and language, reboot/shutdown, release-based updates, web app password, factory reset, versions. |
 | M4 | **Web app core** | Dashboard, INDI generic property panels, mount pad, camera with single captures and image view, focuser and filter wheel panels, PHD2 status, PHD2 desktop (noVNC), themes, i18n (English, zh-TW), command queues, optional login, shutdown and set-time. |
@@ -28,7 +28,7 @@ M3 and M4 can run in parallel once M1 is done.
 1. The Waveshare 4.3inch DSI LCD's boot configuration on Pi 4 and Pi 5. *Pi 4: done, auto-detected ([install.md](install.md#panels)).*
 2. Portrait rotation, with touch input following the rotated screen. *Pi 4: done; touch needs its own libinput calibration matrix.*
 3. Brightness through the panel's backlight device, or the software dimming fallback.
-4. PHD2 on the invisible `cage` display as a service (the draft unit in [phd2-workarounds.md §1](phd2-workarounds.md#1-display-two-compositors)), at a usable resolution (for example 1280 × 800). *Pi 4: done (PHD2 2.6.14, 1280 × 800, JSON-RPC on 4400; about 120 MB).*
+4. PHD2 on the invisible display (headless labwc, originally planned with `cage`) as a service (the draft unit in [phd2-workarounds.md §1](phd2-workarounds.md#1-display-two-compositors)), at a usable resolution (for example 1280 × 800). *Pi 4: done (PHD2 2.6.14, 1280 × 800, JSON-RPC on 4400; about 120 MB).*
 5. wayvnc on that display, bound to localhost, and noVNC through the web backend's WebSocket proxy, on a laptop and a phone. *Pi 4: wayvnc on 127.0.0.1:5900 done; noVNC waits for the web backend.*
 6. Hotspot and auto-fallback with the Pi 4 and Pi 5 Wi-Fi. *Pi 4: hotspot on/off and connected-device list done; auto-fallback not yet tried on hardware.*
 7. Memory use with everything running on a 2 GB board.
@@ -62,7 +62,7 @@ Goals:
    5. A frame stream or in-memory preview method, for the live view.
    6. Dark library and defect map capture as API jobs with progress events.
 2. **Carry patches until merged.** Indica builds PHD2 from an official release tag plus its patch series in the same CI pipeline, and ships it as the `phd2` package with an Indica version suffix. Users can switch back to the unmodified build.
-3. **Headless mode.** Longer term, the `phd2 --headless` design (no wx GUI initialized, `wxAppConsole` event loop) from the PHD2 headless plan. This removes the invisible `cage` display. It is a large refactor, so it only happens with buy-in from the PHD2 maintainers.
+3. **Headless mode.** Longer term, the `phd2 --headless` design (no wx GUI initialized, `wxAppConsole` event loop) from the PHD2 headless plan. This removes the invisible display. It is a large refactor, so it only happens with buy-in from the PHD2 maintainers.
 
 ### PHD2 in the web app
 

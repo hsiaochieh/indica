@@ -45,6 +45,6 @@ docker run --rm --platform linux/arm64 \
       dch --newversion "${upstream}-${SUFFIX}" --distribution trixie --force-distribution \
         "Built for Indica from the official ${TAG} tag, with the bundled INDI client library."
     dpkg-buildpackage -b -us -uc -j"$(nproc)" >/out/phd2-build.log 2>&1 || { tail -30 /out/phd2-build.log; exit 1; }
-    cp /build/phd2_*.deb /out/
+    cp /build/phd2_*.deb /build/phd2-dbgsym_*.*deb /out/
     ls -l /out
   '

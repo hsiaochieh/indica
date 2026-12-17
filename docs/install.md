@@ -82,7 +82,8 @@ Steps 4 and 7 already exist as `installer/setup-system.sh`, which `tools/pi-dev-
 | `/usr/lib/indica/kiosk` | Kiosk launcher: waits for the console API, rotates the output, runs Chromium |
 | `/etc/indica/labwc/` | labwc configuration for the kiosk (`rc.xml` with the panel's touch matrix, `autostart`) |
 | `/etc/indica/display.conf` | Panel settings: output, rotation, backlight, DevTools port (development). Written once, kept on upgrades |
-| `/usr/lib/indica/phd2-session` | Runs inside PHD2's `cage`: sizes the invisible display, then starts PHD2 |
+| `/usr/lib/indica/phd2-session` | Runs inside PHD2's `labwc` session: sizes the invisible display, then starts PHD2 |
+| `/etc/indica/labwc-phd2/` | labwc configuration for PHD2's display (title bars with a close button, main window maximized, no desktop menu) |
 | `/etc/indica/phd2.conf` | Size of PHD2's invisible display (default 1280x800). Written once, kept on upgrades |
 | `/run/indica-phd2/` | Runtime directory of PHD2's compositor (`wayland-0`), apart from the kiosk's `/run/user/<uid>` |
 | `/var/lib/indica` | Home of the `indica` user; `console/` holds the console API's settings; PHD2's config (`.PHDGuidingV2`) |

@@ -20,7 +20,7 @@ This describes Stage 1. Stage 2 changes are listed in [roadmap.md](roadmap.md#st
  │ system, health,     │        │ 127.0.0.1    │ :4400       │              │ RPC     │ :11111
  │ backup, reset       │        ▼              ▼             ▼              │ :4400   │
  └─────────────────────┘  ┌─────────────────────────┐  ┌──────────────────┐ │         │
-                          │ cage (headless)         │  │ indiserver       │ │         │
+                          │ labwc (headless)        │  │ indiserver       │ │         │
                           │  PHD2 (official, GUI) ◄─┼──┼──────────────────┼─┘         │
                           │  wayvnc                 ├─►│ device drivers   │           │
                           └─────────────────────────┘  │ indi_alpaca_     │◄──────────┘
@@ -37,7 +37,7 @@ This describes Stage 1. Stage 2 changes are listed in [roadmap.md](roadmap.md#st
 
 | Component | What it is | Runs as |
 |---|---|---|
-| **PHD2** | Official release, unmodified. Normal GUI on an invisible `cage` display. Connects to the camera and mount through its INDI drivers. Driven by NINA (or similar) over port 4400; set up through the PHD2 desktop ([phd2.md](phd2.md)). | `indica-phd2.service` |
+| **PHD2** | Official release, unmodified. Normal GUI on an invisible display (`labwc` with the headless backend, PHD2 through Xwayland). Connects to the camera and mount through its INDI drivers. Driven by NINA (or similar) over port 4400; set up through the PHD2 desktop ([phd2.md](phd2.md)). | `indica-phd2.service` |
 | **wayvnc** | VNC server for PHD2's invisible display, on `127.0.0.1` only. Reached from the browser through the web backend. | `indica-phd2-vnc.service` |
 | **INDI server** | Official release: `indiserver` plus the profile's drivers, controlled through a FIFO so drivers can be started and stopped at runtime. | `indica-indi.service` |
 | **Alpaca bridge** | INDI's `indi_alpaca_server` driver, running inside `indiserver`. Exposes the INDI devices as Alpaca devices, with Alpaca discovery, for NINA and other Alpaca clients. | Part of `indica-indi` |

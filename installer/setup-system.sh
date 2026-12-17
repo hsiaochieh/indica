@@ -25,7 +25,7 @@ sys="$stage/system"
 step() { echo "==> $*"; }
 
 step "Packages"
-pkgs="labwc chromium wlr-randr wlopm iw fonts-noto-cjk python3-venv cage wayvnc"
+pkgs="labwc chromium wlr-randr wlopm iw fonts-noto-cjk python3-venv wayvnc xwayland"
 missing=""
 for p in $pkgs; do
   dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "install ok installed" || missing="$missing $p"
@@ -83,6 +83,8 @@ sed -i "s/^INDICA_KIOSK_DEVTOOLS=.*/INDICA_KIOSK_DEVTOOLS=$dev/" /etc/indica/dis
 
 step "PHD2"
 install -D -m 755 "$sys/phd2/phd2-session" /usr/lib/indica/phd2-session
+install -D -m 644 "$sys/labwc-phd2/rc.xml" /etc/indica/labwc-phd2/rc.xml
+install -D -m 644 "$sys/labwc-phd2/menu.xml" /etc/indica/labwc-phd2/menu.xml
 [ -f /etc/indica/phd2.conf ] || install -m 644 "$sys/phd2/phd2.conf" /etc/indica/phd2.conf
 
 step "Services"
