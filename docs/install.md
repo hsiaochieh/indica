@@ -82,8 +82,12 @@ Steps 4 and 7 already exist as `installer/setup-system.sh`, which `tools/pi-dev-
 | `/usr/lib/indica/kiosk` | Kiosk launcher: waits for the console API, rotates the output, runs Chromium |
 | `/etc/indica/labwc/` | labwc configuration for the kiosk (`rc.xml` with the panel's touch matrix, `autostart`) |
 | `/etc/indica/display.conf` | Panel settings: output, rotation, backlight, DevTools port (development). Written once, kept on upgrades |
-| `/var/lib/indica` | Home of the `indica` user; `console/` holds the console API's settings |
+| `/usr/lib/indica/phd2-session` | Runs inside PHD2's `cage`: sizes the invisible display, then starts PHD2 |
+| `/etc/indica/phd2.conf` | Size of PHD2's invisible display (default 1280x800). Written once, kept on upgrades |
+| `/run/indica-phd2/` | Runtime directory of PHD2's compositor (`wayland-0`), apart from the kiosk's `/run/user/<uid>` |
+| `/var/lib/indica` | Home of the `indica` user; `console/` holds the console API's settings; PHD2's config (`.PHDGuidingV2`) |
 | `/etc/systemd/system/indica-*.service` | Services (`/lib/systemd/system` once packaged) |
+| `wayvnc.service`, `wayvnc-control.service` | Masked: Pi OS's own VNC server for a desktop, which the `wayvnc` package enables on all interfaces |
 | `/etc/polkit-1/rules.d/50-indica.rules`, `/etc/udev/rules.d/90-indica-backlight.rules`, `/etc/pam.d/indica-kiosk` | Permissions |
 
 ## Packages
@@ -103,7 +107,8 @@ Everything is installed as `.deb` packages, with versions pinned per Indica rele
 Upstream publishes ready-made Linux binaries mainly as Ubuntu PPAs. Raspberry Pi OS (Debian-based) carries its own PHD2 and INDI packages, but they follow Debian's release cycle and Debian packages only part of the third-party INDI drivers.
 
 Decided:
-- **During development:** use the Pi OS (Debian) packages of PHD2 and INDI. Check early which camera and mount drivers are missing, and that `indi_alpaca_server` is included.
+- **During development:** use the Pi OS (Debian) packages of INDI. Check early which camera and mount drivers are missing, and that `indi_alpaca_server` is included.
+- **PHD2 is not packaged for Debian trixie or Pi OS** (checked 2026-12-18), so it is built from the start: `packaging/phd2/build.sh` builds the official release tag, unmodified, into an arm64 `.deb` (`phd2_2.6.14-1indica1_arm64.deb`) in a Debian trixie container, using PHD2's own `debian/` packaging. Debian's `libindi` (1.9.9) is older than PHD2 needs (2.0), so PHD2 builds the INDI client library it pins (v2.1.6) and links it statically. `tools/pi-dev-deploy.sh` installs the `.deb` files from `packaging/out/`.
 - **Before the first public release:** switch to packages built by Indica CI from the official release tags, unmodified, served from the Indica apt repository. The same pipeline later builds the Stage 2 PHD2.
 
 ### Supported OS

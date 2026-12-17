@@ -1,0 +1,6 @@
+#!/bin/sh
+# Runs inside cage (indica-phd2.service), installed to /usr/lib/indica/phd2-session: size the
+# invisible display, then run PHD2. cage exits, and systemd restarts it, when PHD2 exits.
+size="${INDICA_PHD2_SIZE:-1280x800}"
+wlr-randr --output HEADLESS-1 --custom-mode "$size" || echo "phd2-session: cannot set the display to $size" >&2
+exec /usr/bin/phd2

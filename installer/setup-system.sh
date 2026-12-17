@@ -3,7 +3,8 @@
 #
 #   sudo sh installer/setup-system.sh [--dev] <stage-dir>
 #
-# <stage-dir> holds backend/ (Python package), console/ (console UI build) and system/.
+# <stage-dir> holds backend/ (Python package), console/ (console UI build) and system/, and
+# optionally packages/ with .deb files to install (PHD2 built by packaging/phd2/build.sh).
 # Until the .deb packages exist, this does what they and install.sh will do (docs/install.md,
 # steps 4 and 7): the indica user and its permissions, the backend in /opt/indica, the console UI
 # in /usr/share/indica, and the services. Safe to run again: every step checks or replaces.
@@ -24,7 +25,7 @@ sys="$stage/system"
 step() { echo "==> $*"; }
 
 step "Packages"
-pkgs="labwc chromium wlr-randr wlopm iw fonts-noto-cjk python3-venv"
+pkgs="labwc chromium wlr-randr wlopm iw fonts-noto-cjk python3-venv cage wayvnc"
 missing=""
 for p in $pkgs; do
   dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "install ok installed" || missing="$missing $p"
@@ -34,6 +35,14 @@ if [ -n "$missing" ]; then
   # shellcheck disable=SC2086
   DEBIAN_FRONTEND=noninteractive apt-get install -y $missing
 fi
+# Our own builds (PHD2), until the Indica apt repository exists. apt resolves their dependencies.
+for deb in "$stage"/packages/*.deb; do
+  [ -f "$deb" ] || continue
+  name=$(dpkg-deb -f "$deb" Package); version=$(dpkg-deb -f "$deb" Version)
+  if [ "$(dpkg-query -W -f='${Version}' "$name" 2>/dev/null)" != "$version" ]; then
+    DEBIAN_FRONTEND=noninteractive apt-get install -y "$deb"
+  fi
+done
 
 step "User indica"
 getent group indica >/dev/null || groupadd --system indica
@@ -72,6 +81,10 @@ install -D -m 644 "$sys/labwc/autostart" /etc/indica/labwc/autostart
 [ -f /etc/indica/display.conf ] || install -m 644 "$sys/display.conf" /etc/indica/display.conf
 sed -i "s/^INDICA_KIOSK_DEVTOOLS=.*/INDICA_KIOSK_DEVTOOLS=$dev/" /etc/indica/display.conf
 
+step "PHD2"
+install -D -m 755 "$sys/phd2/phd2-session" /usr/lib/indica/phd2-session
+[ -f /etc/indica/phd2.conf ] || install -m 644 "$sys/phd2/phd2.conf" /etc/indica/phd2.conf
+
 step "Services"
 install -m 644 "$sys/systemd/"indica-*.service /etc/systemd/system/
 systemctl daemon-reload
@@ -83,6 +96,20 @@ systemctl disable getty@tty1.service 2>/dev/null || true
 systemctl enable indica-console-api.service indica-console-display.service
 systemctl restart indica-console-api.service
 systemctl restart indica-console-display.service
+# Pi OS's wayvnc package enables its own VNC server for the desktop, on all interfaces and port
+# 5900. Indica has no desktop and serves only PHD2's display, on 127.0.0.1 (indica-phd2-vnc).
+for unit in wayvnc.service wayvnc-control.service; do
+  if [ "$(systemctl is-enabled "$unit" 2>/dev/null)" != masked ] && systemctl cat "$unit" >/dev/null 2>&1; then
+    systemctl disable --now "$unit" 2>/dev/null || true
+    systemctl mask "$unit"
+  fi
+done
+if command -v phd2 >/dev/null; then
+  systemctl enable indica-phd2.service indica-phd2-vnc.service
+  systemctl restart indica-phd2.service indica-phd2-vnc.service
+else
+  echo "PHD2 is not installed (build it: packaging/phd2/build.sh); indica-phd2 stays off"
+fi
 
 step "Checking the console API"
 for _ in $(seq 1 30); do

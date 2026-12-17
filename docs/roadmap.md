@@ -28,8 +28,8 @@ M3 and M4 can run in parallel once M1 is done.
 1. The Waveshare 4.3inch DSI LCD's boot configuration on Pi 4 and Pi 5. *Pi 4: done, auto-detected ([install.md](install.md#panels)).*
 2. Portrait rotation, with touch input following the rotated screen. *Pi 4: done; touch needs its own libinput calibration matrix.*
 3. Brightness through the panel's backlight device, or the software dimming fallback.
-4. PHD2 on the invisible `cage` display as a service (the draft unit in [phd2-workarounds.md §1](phd2-workarounds.md#1-display-two-compositors)), at a usable resolution (for example 1280 × 800).
-5. wayvnc on that display, bound to localhost, and noVNC through the web backend's WebSocket proxy, on a laptop and a phone.
+4. PHD2 on the invisible `cage` display as a service (the draft unit in [phd2-workarounds.md §1](phd2-workarounds.md#1-display-two-compositors)), at a usable resolution (for example 1280 × 800). *Pi 4: done (PHD2 2.6.14, 1280 × 800, JSON-RPC on 4400; about 120 MB).*
+5. wayvnc on that display, bound to localhost, and noVNC through the web backend's WebSocket proxy, on a laptop and a phone. *Pi 4: wayvnc on 127.0.0.1:5900 done; noVNC waits for the web backend.*
 6. Hotspot and auto-fallback with the Pi 4 and Pi 5 Wi-Fi. *Pi 4: hotspot on/off and connected-device list done; auto-fallback not yet tried on hardware.*
 7. Memory use with everything running on a 2 GB board.
 8. `indipyclient`, or our own small INDI client.

@@ -26,6 +26,11 @@ rsync -a --delete --exclude .venv --exclude __pycache__ --exclude .pytest_cache 
 rsync -a --delete apps/console/build/ "$target:indica-stage/console/"
 rsync -a --delete system/ "$target:indica-stage/system/"
 rsync -a --delete installer/ "$target:indica-stage/installer/"
+# Our own .deb builds (packaging/*/build.sh), if any.
+ssh "$target" 'rm -rf ~/indica-stage/packages && mkdir -p ~/indica-stage/packages'
+for deb in packaging/out/*_arm64.deb; do
+  if [ -f "$deb" ]; then rsync -a "$deb" "$target:indica-stage/packages/"; fi
+done
 
 echo "==> Removing the earlier development harness (if present)"
 ssh "$target" sh -s <<'REMOTE'

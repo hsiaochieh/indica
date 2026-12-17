@@ -58,7 +58,7 @@ Only one compositor can own the DSI panel, and PHD2 never needs to be on it, so 
 - An equivalent alternative for the PHD2 side is `Xvfb` + `x11vnc` with `GDK_BACKEND=x11`. The X11 backend is the better-tested one for wxGTK. Pick it if wxGTK misbehaves on Wayland.
 - Both services run as the same non-root user. The PHD2 service needs `XDG_RUNTIME_DIR` set; enable lingering (`loginctl enable-linger <user>`) so the user runtime directory exists at boot.
 
-Sketch of `indica-phd2.service`, to be verified on the Pi:
+Sketch of `indica-phd2.service`. The working units are in `system/systemd/` (`indica-phd2.service`, `indica-phd2-vnc.service`), verified on a Pi 4 (2026-12-18): cage's headless backend with the pixman renderer, the display sized with `wlr-randr --custom-mode` before PHD2 starts, and a runtime directory of its own (`/run/indica-phd2`) so its Wayland socket never mixes with the kiosk's.
 
 ```ini
 [Unit]
