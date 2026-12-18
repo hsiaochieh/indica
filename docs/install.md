@@ -82,8 +82,17 @@ Steps 4 and 7 already exist as `installer/setup-system.sh`, which `tools/pi-dev-
 | `/usr/lib/indica/kiosk` | Kiosk launcher: waits for the console API, rotates the output, runs Chromium |
 | `/etc/indica/labwc/` | labwc configuration for the kiosk (`rc.xml` with the panel's touch matrix, `autostart`) |
 | `/etc/indica/display.conf` | Panel settings: output, rotation, backlight, DevTools port (development). Written once, kept on upgrades |
-| `/var/lib/indica` | Home of the `indica` user; `console/` holds the console API's settings |
+| `/usr/lib/indica/phd2-session` | Runs inside PHD2's `labwc` session: sizes the invisible display, then starts PHD2 |
+| `/etc/indica/labwc-phd2/` | labwc configuration for PHD2's display (title bars with a close button, main window maximized, no desktop menu) |
+| `/usr/lib/indica/indi-session`, `/usr/lib/indica/indi-alpaca-connect` | Start indiserver with the Alpaca bridge and the configured drivers; connect the bridge |
+| `/etc/indica/indi.conf` | INDI drivers to start (`INDICA_INDI_DRIVERS`; the simulators until equipment profiles exist). Written once, kept on upgrades |
+| `/run/indica-indi/fifo` | indiserver's FIFO: `echo 'start <driver>' >` it to start a driver at runtime |
+| `/etc/indica/phd2.conf` | Size of PHD2's invisible display (default 1280x800). Written once, kept on upgrades |
+| `/run/indica-phd2/` | Runtime directory of PHD2's compositor (`wayland-0`), apart from the kiosk's `/run/user/<uid>` |
+| `/var/lib/indica` | Home of the `indica` user; `console/` holds the console API's settings; PHD2's config (`.PHDGuidingV2`) |
 | `/etc/systemd/system/indica-*.service` | Services (`/lib/systemd/system` once packaged) |
+| `wayvnc.service`, `wayvnc-control.service` | Masked: Pi OS's own VNC server for a desktop, which the `wayvnc` package enables on all interfaces |
+| `/etc/apt/keyrings/astroberry.asc`, `/etc/apt/sources.list.d/astroberry.sources`, `/etc/apt/preferences.d/indica-astroberry` | Astroberry's repository for INDI, PHD2 and GSC, pinned to those packages (from `system/apt/`) |
 | `/etc/polkit-1/rules.d/50-indica.rules`, `/etc/udev/rules.d/90-indica-backlight.rules`, `/etc/pam.d/indica-kiosk` | Permissions |
 
 ## Packages
@@ -95,16 +104,18 @@ Everything is installed as `.deb` packages, with versions pinned per Indica rele
 | `indica` | Meta-package |
 | `indica-server` | Python backend (prebuilt virtual environment in `/opt/indica`), systemd units, polkit/udev rules, update helper |
 | `indica-webui` | Static builds of the web app (with noVNC bundled) and console UI |
-| `phd2` | PHD2, built **unmodified** from the official release tag (Stage 1) |
-| `indi-core`, `indi-drivers-*` | INDI server and drivers, built from official release tags. `indi_alpaca_server` (the Alpaca bridge) is part of INDI core. |
+| `phd2` | PHD2, **unmodified** (Stage 1), from Astroberry's repository (below) |
+| `libindi1`, `indi-bin`, `indi-3rdparty-drivers`, `gsc` | INDI core (with `indi_alpaca_server`, the Alpaca bridge), all 3rd-party drivers and the GSC star catalog, from Astroberry's repository |
 
 ### Where PHD2 and INDI come from
 
-Upstream publishes ready-made Linux binaries mainly as Ubuntu PPAs. Raspberry Pi OS (Debian-based) carries its own PHD2 and INDI packages, but they follow Debian's release cycle and Debian packages only part of the third-party INDI drivers.
+Debian trixie (and so Raspberry Pi OS) has no PHD2, and its INDI is 1.9.9: no `indi_alpaca_server`, and only some third-party drivers (checked 2026-12-18).
 
-Decided:
-- **During development:** use the Pi OS (Debian) packages of PHD2 and INDI. Check early which camera and mount drivers are missing, and that `indi_alpaca_server` is included.
-- **Before the first public release:** switch to packages built by Indica CI from the official release tags, unmodified, served from the Indica apt repository. The same pipeline later builds the Stage 2 PHD2.
+Decided (2026-12-19):
+- **Astroberry's apt repository**, which [INDI recommends for Raspberry Pi OS](https://indilib.org/download/raspberry-pi.html): Raspberry Pi OS / Debian trixie, arm64. Its INDI packages are built by INDI's lead developer, its PHD2 by PHD2's Linux packager. It has INDI core 2.2.5 (with the Alpaca bridge), all 3rd-party drivers in one package (`indi-3rdparty-drivers`, with their SDKs in `indi-3rdparty-libs`), the GSC catalog (`gsc`; the CCD Simulator draws its stars from it) and PHD2 2.6.14, built against the same INDI and camera SDKs.
+- **Only those packages come from it.** `system/apt/` holds the repository's signing key (Astroberry OS, `B9EA22DE1118CEE6F40494357E8C9FBE975B014A`, kept in this tree rather than fetched), its sources file and an apt pin (`/etc/apt/preferences.d/indica-astroberry`) that allows `libindi1`, `libindi-data`, `indi-bin`, `indi-3rdparty-drivers`, `indi-3rdparty-libs`, `gsc`, `gsc-data` and `phd2`, and nothing else (never its `astroberry-os*` packages, which reshape the system).
+- **For releases**, the repository keeps only the latest version of each package, so it cannot serve pinned releases or rollback. The tested `.deb` files are copied into the Indica apt repository, and installs use that copy, not Astroberry.
+- Building them from the official tags was tried first (2026-12-18) and works, but needs workarounds (PHD2 bundles its own INDI client against Debian's old `libindi`; a race in PHD2's parallel build) and still leaves the 3rd-party drivers and GSC to build. The scripts are in the git history (`packaging/phd2`, `packaging/indi` on the `indi` branch), should building become necessary again, for example for a patched PHD2 in Stage 2.
 
 ### Supported OS
 
@@ -120,9 +131,9 @@ os: raspios-lite-arm64 (current release)
 packages:
   indica-server: 1.3.0
   indica-webui: 1.3.0
-  phd2: 2.6.13-1indica1
-  indi-core: 2.1.2-1indica1
-  indi-drivers-asi: 2.1.2-1indica1
+  phd2: 2.6.14-1
+  indi-bin: 2.2.5
+  indi-3rdparty-drivers: 2.2.5
   # …
 held:                       # Pi OS packages kept at the tested version
   - linux-image-rpi-*       # kernel: panel overlays and USB drivers
@@ -133,7 +144,7 @@ held:                       # Pi OS packages kept at the tested version
 
 - **Pinning:** the installed release's manifest is turned into an apt preferences file (`/etc/apt/preferences.d/indica`, `Pin: version …`, priority 1001). A plain `apt upgrade` therefore never moves PHD2, INDI or Indica to an untested version.
 - **Updating means choosing a release.** The console's update screen lists the available Indica releases (latest stable preselected, with release notes). Installing one rewrites the pins and installs exactly those versions; older releases can be chosen to roll back, which may downgrade packages.
-- **Every release stays in the apt repository**, so rollback always works. (While Stage 1 still uses Pi OS's PHD2 and INDI packages, rollback of those two is not possible: Debian keeps only the current version.)
+- **Every release stays in the apt repository**, so rollback always works. (PHD2 and INDI included: their tested `.deb` files are copied from Astroberry's repository, which keeps only the latest.)
 - **Pi OS system updates** (security fixes for everything else) are a separate "System packages" update on the console. The kernel and firmware stay held at the release's tested versions until a newer Indica release moves them. Releases should therefore come out regularly, so held packages don't fall far behind on security fixes.
 
 ## Update and reset helpers

@@ -14,7 +14,7 @@ The web app does **not** control PHD2 in Stage 1; it shows its status and embeds
 | # | Milestone | Done when |
 |---|---|---|
 | M0 | **Repository and CI** | Monorepo builds (pnpm workspace, Python package with `uv`); lint and tests run in CI; arm64 build job for packages. |
-| M1 | **System layer** | systemd units; indiserver with FIFO control and the Alpaca bridge; PHD2 on an invisible `cage` display with wayvnc on localhost; polkit/udev rules. A Pi boots into running services with no UI; NINA guides through PHD2 on the Pi and reaches the gear over Alpaca. Hardware checks below are done. |
+| M1 | **System layer** | systemd units; indiserver with FIFO control and the Alpaca bridge; PHD2 on an invisible display (headless labwc) with wayvnc on localhost; polkit/udev rules. A Pi boots into running services with no UI; NINA guides through PHD2 on the Pi and reaches the gear over Alpaca. Hardware checks below are done. |
 | M2 | **Installer and releases** | `install.sh` sets up a fresh Pi OS Lite on Pi 4 and Pi 5 with the reference panel; re-running is safe. Release manifests, apt pinning, update and factory-reset helpers. |
 | M3 | **Console** | All four tabs ([console-ui.md](console-ui.md)): health and restart, Wi-Fi, static IP, hotspot with auto-fallback, theme, brightness and language, reboot/shutdown, release-based updates, web app password, factory reset, versions. |
 | M4 | **Web app core** | Dashboard, INDI generic property panels, mount pad, camera with single captures and image view, focuser and filter wheel panels, PHD2 status, PHD2 desktop (noVNC), themes, i18n (English, zh-TW), command queues, optional login, shutdown and set-time. |
@@ -28,13 +28,13 @@ M3 and M4 can run in parallel once M1 is done.
 1. The Waveshare 4.3inch DSI LCD's boot configuration on Pi 4 and Pi 5. *Pi 4: done, auto-detected ([install.md](install.md#panels)).*
 2. Portrait rotation, with touch input following the rotated screen. *Pi 4: done; touch needs its own libinput calibration matrix.*
 3. Brightness through the panel's backlight device, or the software dimming fallback.
-4. PHD2 on the invisible `cage` display as a service (the draft unit in [phd2-workarounds.md §1](phd2-workarounds.md#1-display-two-compositors)), at a usable resolution (for example 1280 × 800).
-5. wayvnc on that display, bound to localhost, and noVNC through the web backend's WebSocket proxy, on a laptop and a phone.
+4. PHD2 on the invisible display (headless labwc, originally planned with `cage`) as a service (the draft unit in [phd2-workarounds.md §1](phd2-workarounds.md#1-display-two-compositors)), at a usable resolution (for example 1280 × 800). *Pi 4: done (PHD2 2.6.14, 1280 × 800, JSON-RPC on 4400; about 120 MB). Through JSON-RPC as NINA drives it, PHD2 connects to the INDI CCD and Telescope Simulators, selects a star, calibrates, guides and settles (2026-12-19). The CCD Simulator needs its `SCOPE_INFO` focal length set (it draws GSC stars only then) and stars of at least PHD2's minimum HFD (1.5 px): 800 mm with its 5.2 µm pixels and 3.5″ seeing works; 240 mm makes stars under a pixel.*
+5. wayvnc on that display, bound to localhost, and noVNC through the web backend's WebSocket proxy, on a laptop and a phone. *Pi 4: wayvnc on 127.0.0.1:5900 done; noVNC waits for the web backend.*
 6. Hotspot and auto-fallback with the Pi 4 and Pi 5 Wi-Fi. *Pi 4: hotspot on/off and connected-device list done; auto-fallback not yet tried on hardware.*
 7. Memory use with everything running on a 2 GB board.
 8. `indipyclient`, or our own small INDI client.
-9. Pi OS's PHD2 and INDI packages: which drivers are missing, and whether `indi_alpaca_server` is included.
-10. NINA against `indi_alpaca_server`: mount, camera, focuser, filter wheel, discovery; and whether a device (the guide camera) can be left out.
+9. Pi OS's PHD2 and INDI packages: which drivers are missing, and whether `indi_alpaca_server` is included. *Done: Pi OS has no PHD2, and its INDI (1.9.9) has no Alpaca bridge; both come from Astroberry's repository, with all 3rd-party drivers ([install.md](install.md#where-phd2-and-indi-come-from)).*
+10. NINA against `indi_alpaca_server`: mount, camera, focuser, filter wheel, discovery; and whether a device (the guide camera) can be left out. *Pi 4, simulators, ConformU (`tools/alpaca-conform.py`): the bridge answers on 11111 and to discovery on UDP 32227, but is not ready for NINA. The camera does not connect through Alpaca and stays in Download after an image; the telescope lacks mandatory members (`CanFindHome`, `CanSetPark`, …) and answers "not implemented" with HTTP 400. INDI 2.2.5 (Astroberry) also serves no focuser and numbers devices across types (telescope 1, camera 2); 2.2.6 fixes those two. Filter wheels and domes are not bridged yet (planned upstream). NINA not tried yet.*
 11. NINA's PHD2 guider against PHD2 on the Pi (option A): connect, start/stop guiding, dither and settle, meridian flip, and connecting PHD2's equipment from NINA.
 12. PHD2 on a PC through Alpaca (option B): through ASCOM Platform on Windows, and with PHD2's own Alpaca drivers if the release includes them. Guiding over the Pi's hotspot at a realistic distance.
 
@@ -62,7 +62,7 @@ Goals:
    5. A frame stream or in-memory preview method, for the live view.
    6. Dark library and defect map capture as API jobs with progress events.
 2. **Carry patches until merged.** Indica builds PHD2 from an official release tag plus its patch series in the same CI pipeline, and ships it as the `phd2` package with an Indica version suffix. Users can switch back to the unmodified build.
-3. **Headless mode.** Longer term, the `phd2 --headless` design (no wx GUI initialized, `wxAppConsole` event loop) from the PHD2 headless plan. This removes the invisible `cage` display. It is a large refactor, so it only happens with buy-in from the PHD2 maintainers.
+3. **Headless mode.** Longer term, the `phd2 --headless` design (no wx GUI initialized, `wxAppConsole` event loop) from the PHD2 headless plan. This removes the invisible display. It is a large refactor, so it only happens with buy-in from the PHD2 maintainers.
 
 ### PHD2 in the web app
 
@@ -111,7 +111,7 @@ Replace Chromium on the touchscreen with a small launcher of our own on WPE WebK
 | Imaging scope | The web app does device control and single captures. Sequences, plate solving and plate-solve polar alignment come from external clients such as NINA, through INDI's Alpaca bridge (`indi_alpaca_server`) and PHD2's port 4400. |
 | PHD2 setup | Through PHD2's own GUI in the browser (noVNC to wayvnc on localhost, behind the web app login). |
 | Equipment profiles | Stage 1: INDI driver list + site ([architecture.md](architecture.md#equipment-profiles)). Stage 2 adds the generated PHD2 profile. |
-| PHD2 and INDI packages | Pi OS packages during development; Indica CI builds of the official releases before the first public release ([install.md](install.md#where-phd2-and-indi-come-from)). |
+| PHD2 and INDI packages | Astroberry's apt repository (INDI's recommendation for Raspberry Pi OS); for releases, the tested `.deb` files are copied into the Indica apt repository ([install.md](install.md#where-phd2-and-indi-come-from)). |
 | Supported OS | The current Raspberry Pi OS Lite (64-bit) release only. |
 | Versions | Pinned per Indica release; the console updates to a chosen release, with rollback ([install.md](install.md#releases-and-version-pinning)). |
 | Web app access | Open by default; optional password, set on the console only. |

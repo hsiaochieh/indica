@@ -1,0 +1,11 @@
+# Installed to /etc/apt/preferences.d/indica-astroberry.
+# From the Astroberry repository take only INDI, its 3rd-party drivers, PHD2 and the GSC catalog,
+# never its other packages (astroberry-os* would reshape the system). Priority 1001: these follow
+# Astroberry's version even when that is a downgrade (e.g. from Debian's own builds).
+Package: *
+Pin: origin astroberry.io
+Pin-Priority: -1
+
+Package: libindi1 libindi-data indi-bin indi-3rdparty-drivers indi-3rdparty-libs gsc gsc-data phd2
+Pin: origin astroberry.io
+Pin-Priority: 1001

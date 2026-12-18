@@ -20,7 +20,7 @@ This describes Stage 1. Stage 2 changes are listed in [roadmap.md](roadmap.md#st
  │ system, health,     │        │ 127.0.0.1    │ :4400       │              │ RPC     │ :11111
  │ backup, reset       │        ▼              ▼             ▼              │ :4400   │
  └─────────────────────┘  ┌─────────────────────────┐  ┌──────────────────┐ │         │
-                          │ cage (headless)         │  │ indiserver       │ │         │
+                          │ labwc (headless)        │  │ indiserver       │ │         │
                           │  PHD2 (official, GUI) ◄─┼──┼──────────────────┼─┘         │
                           │  wayvnc                 ├─►│ device drivers   │           │
                           └─────────────────────────┘  │ indi_alpaca_     │◄──────────┘
@@ -37,10 +37,10 @@ This describes Stage 1. Stage 2 changes are listed in [roadmap.md](roadmap.md#st
 
 | Component | What it is | Runs as |
 |---|---|---|
-| **PHD2** | Official release, unmodified. Normal GUI on an invisible `cage` display. Connects to the camera and mount through its INDI drivers. Driven by NINA (or similar) over port 4400; set up through the PHD2 desktop ([phd2.md](phd2.md)). | `indica-phd2.service` |
+| **PHD2** | Official release, unmodified. Normal GUI on an invisible display (`labwc` with the headless backend, PHD2 through Xwayland). Connects to the camera and mount through its INDI drivers. Driven by NINA (or similar) over port 4400; set up through the PHD2 desktop ([phd2.md](phd2.md)). | `indica-phd2.service` |
 | **wayvnc** | VNC server for PHD2's invisible display, on `127.0.0.1` only. Reached from the browser through the web backend. | `indica-phd2-vnc.service` |
 | **INDI server** | Official release: `indiserver` plus the profile's drivers, controlled through a FIFO so drivers can be started and stopped at runtime. | `indica-indi.service` |
-| **Alpaca bridge** | INDI's `indi_alpaca_server` driver, running inside `indiserver`. Exposes the INDI devices as Alpaca devices, with Alpaca discovery, for NINA and other Alpaca clients. | Part of `indica-indi` |
+| **Alpaca bridge** | INDI's `indi_alpaca_server` driver, running inside `indiserver`. Exposes the INDI devices as Alpaca devices, with Alpaca discovery, for NINA and other Alpaca clients. As of INDI 2.2.6 it serves mounts, cameras and focusers (2.2.5: mounts and cameras); filter wheels and domes are planned upstream. Its conformance problems are listed in [roadmap.md](roadmap.md#hardware-and-integration-checks-part-of-m1). | Part of `indica-indi` |
 | **Web backend** | Python (FastAPI). Serves the web app; talks to INDI; listens to PHD2's events; proxies the PHD2 desktop; runs the command queues, backup and restore. | `indica-web.service` |
 | **Web app** | Static single-page app served by the web backend. Responsive for desktop and mobile. Translatable. | (browser) |
 | **Console API** | Python (FastAPI), bound to `127.0.0.1` only. Health checks, Wi-Fi, hotspot, display, password, reboot/shutdown/update, factory reset. | `indica-console-api.service` |

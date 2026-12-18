@@ -1,0 +1,11 @@
+# Astroberry's apt repository for Raspberry Pi OS / Debian trixie: INDI (core and 3rd-party
+# drivers), PHD2 and the GSC star catalog, as recommended by https://indilib.org/download/raspberry-pi.html
+# Installed to /etc/apt/sources.list.d/astroberry.sources. Only the packages allowed by
+# /etc/apt/preferences.d/indica-astroberry are taken from it.
+# Key: Astroberry OS <contact@astroberry.io>, B9EA22DE1118CEE6F40494357E8C9FBE975B014A (system/apt/astroberry.asc)
+Types: deb
+URIs: https://astroberry.io/debian/
+Suites: trixie
+Components: main
+Architectures: arm64
+Signed-By: /etc/apt/keyrings/astroberry.asc

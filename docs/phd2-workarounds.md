@@ -36,7 +36,7 @@ Source references (`file.cpp:line`) are to the PHD2 source tree ([OpenPHDGuiding
  └───────────────┘                    │  - INDI client                   │
                                       │  - edits PHD2 config / darks     │
  ┌────────────────────────────┐       │  - drift alignment, GA           │
- │ cage (headless backend)    │◄──────┤  - live view from save_image     │
+ │ labwc (headless backend)   │◄──────┤  - live view from save_image     │
  │  PHD2 (normal GUI)         │ 4400  └──────────┬───────────────────────┘
  │  wayvnc (optional)         │                  │
  └─────────────┬──────────────┘                  │
@@ -51,14 +51,14 @@ Only one compositor can own the DSI panel, and PHD2 never needs to be on it, so 
 | Service | Runs | Purpose |
 |---|---|---|
 | `indica-console-display.service` | `labwc` + Chromium kiosk on the DSI panel (DRM backend) | The always-on touch console. |
-| `indica-phd2.service` | `cage -- phd2` with `WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1` | PHD2's GUI on an invisible display. |
+| `indica-phd2.service` | `labwc --session phd2` with `WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1`, PHD2 as an X11 app (`GDK_BACKEND=x11`) through Xwayland | PHD2's GUI on an invisible display. |
 | `wayvnc` (optional) | Attached to the PHD2 compositor | Escape hatch: view and click PHD2's GUI from a laptop for recovery. |
 
 - PHD2 cannot cover the console or take its focus, and each side restarts independently.
 - An equivalent alternative for the PHD2 side is `Xvfb` + `x11vnc` with `GDK_BACKEND=x11`. The X11 backend is the better-tested one for wxGTK. Pick it if wxGTK misbehaves on Wayland.
 - Both services run as the same non-root user. The PHD2 service needs `XDG_RUNTIME_DIR` set; enable lingering (`loginctl enable-linger <user>`) so the user runtime directory exists at boot.
 
-Sketch of `indica-phd2.service`, to be verified on the Pi:
+Sketch of `indica-phd2.service`. The working units are in `system/systemd/` (`indica-phd2.service`, `indica-phd2-vnc.service`), verified on a Pi 4 (2026-12-18): labwc's headless backend with the pixman renderer, the display sized with `wlr-randr --custom-mode` before PHD2 starts, and a runtime directory of its own (`/run/indica-phd2`) so its Wayland socket never mixes with the kiosk's. Two changes from this sketch came from testing: PHD2 runs as an X11 app through Xwayland, because with wxGTK on native Wayland dialogs ignored their close button and PHD2 crashed when closing Advanced Settings; and labwc replaces cage, because cage draws no title bars for X11 windows, leaving dialogs without a close button (some PHD2 dialogs have no Cancel).
 
 ```ini
 [Unit]

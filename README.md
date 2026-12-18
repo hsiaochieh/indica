@@ -50,7 +50,7 @@ The console API runs with a **simulated Pi** (`INDICA_BACKEND=simulated`): servi
 - Connecting to a Wi-Fi network fails when the password starts with `wrong`.
 - PHD2 is guiding, so updates ask before interrupting it.
 
-On a Raspberry Pi, the console API uses the real system (`INDICA_BACKEND=linux`): systemd service status, `/proc` and `/sys` vitals, the panel backlight and DPMS, NetworkManager for Wi-Fi, static IP and hotspot, and reboot/shutdown. Updates and factory reset are still simulated there. `tools/pi-dev-deploy.sh user@host` builds the console and installs it on a Pi with `installer/setup-system.sh` (asks for the `sudo` password): the `indica` user, its polkit, udev and PAM files, the backend in `/opt/indica`, and the `indica-console-api` and `indica-console-display` services, as the installer will set them up. Logs: `journalctl -u indica-console-api -u indica-console-display`.
+On a Raspberry Pi, the console API uses the real system (`INDICA_BACKEND=linux`): systemd service status, `/proc` and `/sys` vitals, the panel backlight and DPMS, NetworkManager for Wi-Fi, static IP and hotspot, and reboot/shutdown. Updates and factory reset are still simulated there. `tools/pi-dev-deploy.sh user@host` builds the console and installs it on a Pi with `installer/setup-system.sh` (asks for the `sudo` password): the `indica` user, its polkit, udev and PAM files, the backend in `/opt/indica`, and the `indica-console-api` and `indica-console-display` services, as the installer will set them up. Logs: `journalctl -u indica-console-api -u indica-console-display`. `tools/phd2-desktop.sh user@host` shows PHD2's desktop in your browser (SSH tunnel to its VNC server plus a local noVNC container), until the web app has its own PHD2 desktop page. `tools/alpaca-conform.py <pi>` tests the Pi's Alpaca devices with ASCOM ConformU in Docker (`tools/conformu/`): Alpaca protocol and ASCOM interface checks, results in `test-results/alpaca/`.
 
 Checks:
 
@@ -87,7 +87,6 @@ system/
 installer/
   install.sh
   setup-system.sh   User, permissions, files and services (used by the dev deploy for now)
-packaging/          CI builds of PHD2 and INDI packages (arm64)
 docs/
 ```
 

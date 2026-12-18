@@ -17,7 +17,7 @@ Users of option A should stop PHD2 on the Pi (or leave it disconnected from the 
 
 ## How PHD2 runs on the Pi
 
-- **Service:** `indica-phd2.service` runs PHD2 with its normal GUI on an invisible display: `cage` with the wlroots headless backend. The draft unit and the reasoning are in [phd2-workarounds.md §1](phd2-workarounds.md#1-display-two-compositors).
+- **Service:** `indica-phd2.service` runs PHD2 with its normal GUI on an invisible display: `labwc` with the wlroots headless backend, PHD2 through Xwayland, so its windows have title bars and close buttons. The draft unit and the reasoning are in [phd2-workarounds.md §1](phd2-workarounds.md#1-display-two-compositors).
 - **Display size:** the invisible display is set to a laptop-like size (for example 1280 × 800), so PHD2's windows and dialogs fit when viewed in the browser.
 - **Profiles:** PHD2 starts with its last-used profile. Its camera and mount must be PHD2's **INDI** drivers, pointing at the local INDI server (`localhost:7624`) and the device names of the active Indica equipment profile.
 - **Connecting gear:** PHD2 does not connect to the gear by itself at start-up. NINA (or the user, in the PHD2 desktop) connects it; NINA's PHD2 guider can ask PHD2 to connect its equipment.
