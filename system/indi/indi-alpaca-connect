@@ -1,0 +1,13 @@
+#!/bin/sh
+# Connects the Alpaca bridge once indiserver has loaded it (ExecStartPost of indica-indi.service),
+# installed to /usr/lib/indica/indi-alpaca-connect. Connecting starts the Alpaca server
+# (0.0.0.0:11111, discovery on UDP 32227) after the driver's startup delay (3 s by default).
+prop="INDI Alpaca Server.CONNECTION.CONNECT"
+for _ in $(seq 1 30); do
+  if indi_getprop -t 1 "$prop" >/dev/null 2>&1; then
+    indi_setprop "$prop=On" && echo "Alpaca bridge connected" && exit 0
+  fi
+  sleep 1
+done
+echo "Alpaca bridge did not appear in indiserver" >&2
+exit 1

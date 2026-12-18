@@ -1,0 +1,11 @@
+#!/bin/sh
+# Runs indiserver for indica-indi.service, installed to /usr/lib/indica/indi-session.
+#
+# Drivers: the Alpaca bridge (indi_alpaca_server, for NINA and other Alpaca clients) plus
+# INDICA_INDI_DRIVERS from /etc/indica/indi.conf. Drivers can also be started and stopped at
+# runtime through the FIFO: echo 'start indi_simulator_ccd' > /run/indica-indi/fifo
+# (Equipment profiles will manage the driver list; until then it is the config file.)
+fifo=/run/indica-indi/fifo   # indiserver opens it but does not create it
+[ -p "$fifo" ] || mkfifo -m 600 "$fifo"
+# shellcheck disable=SC2086 # INDICA_INDI_DRIVERS is a space-separated list
+exec /usr/bin/indiserver -p 7624 -f "$fifo" indi_alpaca_server ${INDICA_INDI_DRIVERS:-}

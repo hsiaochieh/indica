@@ -1,0 +1,23 @@
+# INDI: indiserver with the profile's drivers and the Alpaca bridge (indi_alpaca_server), which
+# serves the INDI devices to NINA and other Alpaca clients. Ports: INDI 7624, Alpaca 11111,
+# Alpaca discovery UDP 32227, all interfaces. See docs/architecture.md.
+[Unit]
+Description=Indica: INDI server and Alpaca bridge
+Documentation=https://github.com/hsiaochieh/indica/blob/main/docs/architecture.md
+After=network.target
+
+[Service]
+User=indica
+Group=indica
+WorkingDirectory=~
+# indiserver's FIFO for starting and stopping drivers at runtime: /run/indica-indi/fifo
+RuntimeDirectory=indica-indi
+EnvironmentFile=-/etc/indica/indi.conf
+ExecStart=/usr/lib/indica/indi-session
+# Not fatal: INDI keeps serving INDI clients if the bridge fails to connect.
+ExecStartPost=-/usr/lib/indica/indi-alpaca-connect
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
