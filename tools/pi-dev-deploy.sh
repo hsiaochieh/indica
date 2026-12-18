@@ -16,14 +16,15 @@ target="${1:?usage: $0 user@host}"
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo"
 
-echo "==> Building the console UI"
-docker compose run --rm dev pnpm --filter @indica/console build >/dev/null
+echo "==> Building the console and web UIs"
+docker compose run --rm dev sh -c "pnpm --filter @indica/console build && pnpm --filter @indica/web build" >/dev/null
 
 echo "==> Copying to $target:~/indica-stage"
 ssh "$target" 'mkdir -p ~/indica-stage'
 rsync -a --delete --exclude .venv --exclude __pycache__ --exclude .pytest_cache --exclude .ruff_cache \
   backend/ "$target:indica-stage/backend/"
 rsync -a --delete apps/console/build/ "$target:indica-stage/console/"
+rsync -a --delete apps/web/build/ "$target:indica-stage/web/"
 rsync -a --delete system/ "$target:indica-stage/system/"
 rsync -a --delete installer/ "$target:indica-stage/installer/"
 

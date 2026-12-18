@@ -44,6 +44,29 @@ services:
     depends_on:
       - console-api
 
+  # Web app: API on http://localhost:8080, UI on http://localhost:5174. PHD2's desktop needs a
+  # VNC server: tools/phd2-desktop.sh tunnels the Pi's to this machine's localhost:15900.
+  web-api:
+    <<: *dev
+    command: >
+      sh -c "cd backend && uv sync --frozen &&
+             uv run uvicorn indica.web.app:app --host 0.0.0.0 --port 8080 --reload"
+    environment:
+      INDICA_VNC: host.docker.internal:15900
+      INDICA_PHD2: host.docker.internal:4400
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  web:
+    <<: *dev
+    command: pnpm --filter @indica/web dev --host 0.0.0.0 --port 5174
+    environment:
+      INDICA_WEB_API: http://web-api:8080
+    ports:
+      - "127.0.0.1:5174:5174"
+    depends_on:
+      - web-api
+
 volumes:
   venv:
   pnpm-store:

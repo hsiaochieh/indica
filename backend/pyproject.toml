@@ -13,6 +13,7 @@ dependencies = [
 
 [project.scripts]
 indica-console-api = "indica.console.__main__:main"
+indica-web = "indica.web.__main__:main"
 
 [dependency-groups]
 dev = [

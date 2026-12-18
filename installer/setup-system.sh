@@ -3,7 +3,7 @@
 #
 #   sudo sh installer/setup-system.sh [--dev] <stage-dir>
 #
-# <stage-dir> holds backend/ (Python package), console/ (console UI build) and system/.
+# <stage-dir> holds backend/ (Python package), console/ and web/ (UI builds) and system/.
 # INDI, its 3rd-party drivers, PHD2 and the GSC catalog come from Astroberry's apt repository
 # (system/apt/), as INDI recommends for Raspberry Pi OS.
 # Until the .deb packages exist, this does what they and install.sh will do (docs/install.md,
@@ -18,7 +18,7 @@ if [ "${1:-}" = --dev ]; then dev=1; shift; fi
 stage="${1:?usage: $0 [--dev] <stage-dir>}"
 stage="$(cd "$stage" && pwd)"
 [ "$(id -u)" = 0 ] || { echo "run as root (sudo)" >&2; exit 1; }
-for d in backend console system; do
+for d in backend console web system; do
   [ -d "$stage/$d" ] || { echo "missing $stage/$d" >&2; exit 1; }
 done
 sys="$stage/system"
@@ -80,12 +80,14 @@ step "Backend in /opt/indica"
 /opt/indica/venv/bin/pip install -q --force-reinstall --no-deps "$stage/backend"
 /opt/indica/venv/bin/pip install -q "$stage/backend"
 
-step "Console UI and kiosk"
-rm -rf /usr/share/indica/console.new
+step "Console and web UIs, kiosk"
 mkdir -p /usr/share/indica
-cp -R "$stage/console" /usr/share/indica/console.new
-rm -rf /usr/share/indica/console
-mv /usr/share/indica/console.new /usr/share/indica/console
+for ui in console web; do
+  rm -rf "/usr/share/indica/$ui.new"
+  cp -R "$stage/$ui" "/usr/share/indica/$ui.new"
+  rm -rf "/usr/share/indica/$ui"
+  mv "/usr/share/indica/$ui.new" "/usr/share/indica/$ui"
+done
 install -D -m 755 "$sys/kiosk/kiosk" /usr/lib/indica/kiosk
 install -D -m 644 "$sys/labwc/rc.xml" /etc/indica/labwc/rc.xml
 install -D -m 644 "$sys/labwc/autostart" /etc/indica/labwc/autostart
@@ -112,8 +114,8 @@ if command -v raspi-config >/dev/null; then
   raspi-config nonint do_boot_behaviour B1   # console, no auto-login
 fi
 systemctl disable getty@tty1.service 2>/dev/null || true
-systemctl enable indica-console-api.service indica-console-display.service
-systemctl restart indica-console-api.service
+systemctl enable indica-console-api.service indica-console-display.service indica-web.service
+systemctl restart indica-console-api.service indica-web.service
 systemctl restart indica-console-display.service
 # Pi OS's wayvnc package enables its own VNC server for the desktop, on all interfaces and port
 # 5900. Indica has no desktop and serves only PHD2's display, on 127.0.0.1 (indica-phd2-vnc).

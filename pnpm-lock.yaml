@@ -51,6 +51,55 @@ importers:
         specifier: ^8.4.2
         version: 8.4.2(@types/node@26.6.12)(jiti@2.7.0)
 
+  apps/web:
+    dependencies:
+      '@indica/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
+      '@indica/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@lucide/svelte':
+        specifier: ^1.91.0
+        version: 1.91.0(svelte@5.60.2)
+      '@novnc/novnc':
+        specifier: ^1.7.0
+        version: 1.7.0
+    devDependencies:
+      '@inlang/paraglide-js':
+        specifier: ^3.5.1
+        version: 3.5.1(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0))
+      '@sveltejs/adapter-static':
+        specifier: ^4.0.1
+        version: 4.0.1(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)))(svelte@5.60.2)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)))
+      '@sveltejs/kit':
+        specifier: ^3.5.2
+        version: 3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)))(svelte@5.60.2)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0))
+      '@sveltejs/vite-plugin-svelte':
+        specifier: ^7.3.3
+        version: 7.3.3(svelte@5.60.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0))
+      '@tailwindcss/vite':
+        specifier: ^4.3.5
+        version: 4.3.5(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0))
+      '@types/novnc__novnc':
+        specifier: ^1.7.0
+        version: 1.7.0
+      svelte:
+        specifier: ^5.60.2
+        version: 5.60.2
+      svelte-check:
+        specifier: ^4.8.0
+        version: 4.8.0(picomatch@4.0.7)(svelte@5.60.2)(typescript@6.0.3)
+      tailwindcss:
+        specifier: ^4.3.5
+        version: 4.3.5
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vite:
+        specifier: ^8.4.2
+        version: 8.4.2(@types/node@26.6.12)(jiti@2.7.0)
+
   packages/i18n: {}
 
   packages/ui:
@@ -193,6 +242,9 @@ packages:
     peerDependencies:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6
+
+  '@novnc/novnc@1.7.0':
+    resolution: {integrity: sha512-ucEJOx4T2avIRCleodk7YobZj5O2Ga2AeLfQ69A/yjG9HHba2+PDgwSkN3FttrmG+70ZGx21sElNFouK13RzyA==}
 
   '@oxc-minify/binding-android-arm-eabi@0.136.0':
     resolution: {integrity: sha512-gk1jzky1vLeOcK7w9Ib2RT/UooZ7O21s8YSeXCsy4tzsmguKb3Cbsv/Ra2fKhMp4mKeKCzvC1Xa41OfSBWfWdQ==}
@@ -557,6 +609,9 @@ packages:
 
   '@types/node@26.6.12':
     resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
+
+  '@types/novnc__novnc@1.7.0':
+    resolution: {integrity: sha512-AvKDMuBFo+yBRIWIjSnTvrSPdTn6VeGuq1QEAepF9BqbQkLE+y/ltgRTiB/Gk2RRm3T+xikh0OKqhvYQIUh84A==}
 
   '@types/qrcode@1.5.6':
     resolution: {integrity: sha512-te7NQcV2BOvdj2b1hCAHzAoMNuj65kNBMz0KBaxM6c3VGBOhU0dURQKOtH8CFNI/dsKkwlv32p26qYQTWoB5bw==}
@@ -1178,6 +1233,8 @@ snapshots:
       '@tybys/wasm-util': 0.10.5
     optional: true
 
+  '@novnc/novnc@1.7.0': {}
+
   '@oxc-minify/binding-android-arm-eabi@0.136.0':
     optional: true
 
@@ -1414,6 +1471,8 @@ snapshots:
   '@types/node@26.6.12':
     dependencies:
       undici-types: 8.9.0
+
+  '@types/novnc__novnc@1.7.0': {}
 
   '@types/qrcode@1.5.6':
     dependencies:

@@ -78,7 +78,7 @@ Steps 4 and 7 already exist as `installer/setup-system.sh`, which `tools/pi-dev-
 | Path | What |
 |---|---|
 | `/opt/indica/venv` | Python backend (virtual environment) |
-| `/usr/share/indica/console` | Console UI build |
+| `/usr/share/indica/console`, `/usr/share/indica/web` | Console UI and web app builds |
 | `/usr/lib/indica/kiosk` | Kiosk launcher: waits for the console API, rotates the output, runs Chromium |
 | `/etc/indica/labwc/` | labwc configuration for the kiosk (`rc.xml` with the panel's touch matrix, `autostart`) |
 | `/etc/indica/display.conf` | Panel settings: output, rotation, backlight, DevTools port (development). Written once, kept on upgrades |

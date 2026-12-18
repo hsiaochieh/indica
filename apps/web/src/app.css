@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@import "@indica/ui/theme.css";
+@source "../../../packages/ui/src";
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+}
