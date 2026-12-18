@@ -1,0 +1,35 @@
+# PHD2, the official release with its normal GUI, on an invisible display: labwc with wlroots'
+# headless backend, PHD2 as an X11 app through labwc's Xwayland. NINA and other clients drive it on port 4400; people see and use its GUI
+# through wayvnc (indica-phd2-vnc.service). See docs/phd2.md.
+[Unit]
+Description=Indica: PHD2 on an invisible display
+Documentation=https://github.com/hsiaochieh/indica/blob/main/docs/phd2.md
+After=network.target indica-indi.service
+Wants=indica-phd2-vnc.service
+
+[Service]
+User=indica
+Group=indica
+WorkingDirectory=~
+# Its own runtime directory, apart from the kiosk's (/run/user/<uid>), so each compositor's
+# Wayland socket has a known name: /run/indica-phd2/wayland-0.
+RuntimeDirectory=indica-phd2
+RuntimeDirectoryMode=0700
+Environment=XDG_RUNTIME_DIR=/run/indica-phd2
+Environment=WLR_BACKENDS=headless
+Environment=WLR_LIBINPUT_NO_DEVICES=1
+Environment=WLR_RENDERER=pixman
+# PHD2's wxGTK as an X11 app: on native Wayland, dialogs ignored their close button and PHD2
+# crashed after closing Advanced Settings (2026-12-18).
+Environment=GDK_BACKEND=x11
+Environment=LANG=C.UTF-8
+# Display size: INDICA_PHD2_SIZE (default 1280x800).
+EnvironmentFile=-/etc/indica/phd2.conf
+# --session: labwc exits when PHD2 exits, so systemd restarts both.
+ExecStart=/usr/bin/labwc --config-dir /etc/indica/labwc-phd2 --session /usr/lib/indica/phd2-session
+# always: labwc --session exits cleanly (status 0) even when PHD2 crashes.
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

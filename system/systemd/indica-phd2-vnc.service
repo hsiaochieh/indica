@@ -1,0 +1,21 @@
+# VNC server for PHD2's invisible display, on 127.0.0.1 only. The web backend bridges the
+# browser's WebSocket to it (noVNC), so it is never exposed on the network.
+[Unit]
+Description=Indica: VNC for the PHD2 display
+Documentation=https://github.com/hsiaochieh/indica/blob/main/docs/phd2.md
+BindsTo=indica-phd2.service
+After=indica-phd2.service
+
+[Service]
+User=indica
+Group=indica
+Environment=XDG_RUNTIME_DIR=/run/indica-phd2
+Environment=WAYLAND_DISPLAY=wayland-0
+# The compositor creates its socket a moment after it starts.
+ExecStartPre=/bin/sh -c 'for _ in $$(seq 1 50); do [ -S /run/indica-phd2/wayland-0 ] && exit 0; sleep 0.2; done; echo "no PHD2 display" >&2; exit 1'
+ExecStart=/usr/bin/wayvnc --log-level=info --render-cursor 127.0.0.1 5900
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=indica-phd2.service

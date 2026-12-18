@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!-- labwc configuration for PHD2's invisible display (indica-phd2.service).
+     Installed to /etc/indica/labwc-phd2/rc.xml. See labwc-config(5).
+     labwc rather than cage: it draws title bars with a close button on every PHD2 window
+     (some PHD2 dialogs have no Cancel button), and windows can be moved. -->
+<labwc_config>
+  <core>
+    <decoration>server</decoration>
+  </core>
+  <placement>
+    <policy>center</policy>
+  </placement>
+  <windowRules>
+    <!-- PHD2's main window fills the display. -->
+    <windowRule title="PHD2 Guiding*">
+      <action name="Maximize" />
+    </windowRule>
+  </windowRules>
+</labwc_config>
