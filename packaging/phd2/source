@@ -1,0 +1,6 @@
+# Source of Indica's PHD2 build (read by build.sh): the fork, and the exact commit to build.
+# The fork's "indica" branch is the official release tag plus Indica's changes, one commit each;
+# on a new PHD2 release it is rebased onto the new tag. Bump PHD2_VERSION with every change.
+PHD2_REPO=https://github.com/hsiaochieh/phd2.git
+PHD2_REF=03374a8385f4f3a26c00858ffddbe94ce43f447f   # indica branch: v2.6.14, no changes yet
+PHD2_VERSION=2.6.14+indica1

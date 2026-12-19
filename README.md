@@ -86,6 +86,8 @@ system/
   udev/             Backlight permissions
   pam/              Login session for the kiosk
   labwc/, kiosk/    Kiosk compositor configuration and launcher
+packaging/
+  phd2/             Indica's PHD2 build (from the fork, see docs/install.md)
 installer/
   install.sh
   setup-system.sh   User, permissions, files and services (used by the dev deploy for now)
