@@ -26,7 +26,7 @@
   "state_failed": "失敗",
   "state_since_failed": "{ago}失敗",
   "state_since_stopped": "{ago}停止",
-  "phd2_stopped": "已停止",
+  "phd2_stopped": "待機中",
   "phd2_selected": "已選取星點",
   "phd2_calibrating": "校準中",
   "phd2_guiding": "導星中",

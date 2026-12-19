@@ -26,7 +26,7 @@
   "state_failed": "Failed",
   "state_since_failed": "Failed {ago}",
   "state_since_stopped": "Stopped {ago}",
-  "phd2_stopped": "Stopped",
+  "phd2_stopped": "Idle",
   "phd2_selected": "Star selected",
   "phd2_calibrating": "Calibrating",
   "phd2_guiding": "Guiding",
