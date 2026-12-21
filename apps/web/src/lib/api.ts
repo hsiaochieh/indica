@@ -33,6 +33,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     }
     throw new ApiFailure(code, params, response.status);
   }
+  if (response.status === 204) return undefined as T;
   if (!response.headers.get('content-type')?.includes('application/json')) return undefined as T;
   return (await response.json()) as T;
 }

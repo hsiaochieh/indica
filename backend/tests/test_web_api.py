@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib
 import socket
 import threading
+import time
 from collections.abc import Iterator
 
 import pytest
@@ -78,3 +79,31 @@ def test_serves_the_web_app_with_spa_fallback(tmp_path) -> None:
     assert client.get("/app.js").text == "js"
     assert client.get("/phd2").text == "<html>app</html>"
     assert client.get("/../etc/passwd").text == "<html>app</html>"
+
+
+def test_clipboard_is_set_on_phd2s_display(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("INDICA_PHD2_RUNTIME", "/run/test-phd2")
+    # Like wl-copy, leaves a process behind; the request must not wait for it.
+    script = f'cat > {tmp_path}/text; echo "$XDG_RUNTIME_DIR $WAYLAND_DISPLAY" > {tmp_path}/env; sleep 5 &'
+    client = TestClient(create_app(vnc=free_port(), phd2=free_port(), wl_copy=("sh", "-c", script)))
+    started = time.monotonic()
+    response = client.put("/api/phd2/clipboard", json={"text": "測試 µm"})
+    assert response.status_code == 204
+    assert "content-type" not in response.headers  # no body: nothing for the page to parse
+    assert time.monotonic() - started < 2
+    assert (tmp_path / "text").read_text() == "測試 µm"
+    assert (tmp_path / "env").read_text() == "/run/test-phd2 wayland-0\n"
+
+
+@pytest.mark.parametrize("command", [("false",), ("/nonexistent/wl-copy",)])
+def test_clipboard_reports_when_it_cannot_be_set(command: tuple[str, ...]) -> None:
+    client = TestClient(create_app(vnc=free_port(), phd2=free_port(), wl_copy=command))
+    response = client.put("/api/phd2/clipboard", json={"text": "x"})
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "phd2.clipboard_unavailable"
+
+
+def test_clipboard_rejects_empty_and_huge_text() -> None:
+    client = TestClient(create_app(vnc=free_port(), phd2=free_port(), wl_copy=("true",)))
+    assert client.put("/api/phd2/clipboard", json={"text": ""}).status_code == 422
+    assert client.put("/api/phd2/clipboard", json={"text": "x" * 100_001}).status_code == 422

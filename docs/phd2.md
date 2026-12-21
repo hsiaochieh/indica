@@ -36,6 +36,8 @@ PHD2 is set up through its own GUI: first-time profile and equipment, calibratio
 - The web app has a **PHD2 desktop** page that embeds **noVNC**, a VNC client that runs in the browser. No VNC app is needed on the phone or laptop.
 - `wayvnc` listens on **127.0.0.1 only**. The web backend bridges the browser's WebSocket to it, so the PHD2 desktop is protected by the web app password, and VNC is never exposed on the network.
 - The page is best used on a laptop or tablet. On a phone it works for quick actions (for example answering a dialog), with pinch-zoom.
+- **Copy and paste:** Ctrl+V (or Cmd+V) on PHD2's picture pastes the device's text into PHD2's selected field, or the text copied in PHD2 if that is newer. The clipboard button opens a panel with the same for phones, and a Copy button for text copied or selected in PHD2. Over plain HTTP, browsers do not let a page write the device's clipboard by itself, so copying out always takes that button.
+  - Out of PHD2 the text comes over VNC, to every browser that has the desktop open. Into PHD2 it goes through the web backend (`PUT /api/phd2/clipboard`, `wl-copy`): wayvnc also takes over the primary selection, which makes PHD2 drop its text selection, so a paste would add to the selected text instead of replacing it.
 - Only one person should operate the desktop at a time; the page shows how many viewers are connected.
 
 ## What the web app and console show about PHD2

@@ -249,5 +249,15 @@
   "web_desktop_disconnected": "Disconnected from PHD2's desktop.",
   "web_desktop_reconnect": "Reconnect",
   "web_desktop_fullscreen": "Full screen",
-  "web_desktop_exit_fullscreen": "Exit full screen"
+  "web_desktop_exit_fullscreen": "Exit full screen",
+  "web_clipboard": "Clipboard",
+  "web_clipboard_to": "Text for PHD2",
+  "web_clipboard_to_hint": "Click a field in PHD2 first, then paste here.",
+  "web_clipboard_paste": "Paste into PHD2",
+  "web_clipboard_from": "Copied or selected in PHD2",
+  "web_clipboard_empty": "Nothing yet",
+  "web_clipboard_copy": "Copy",
+  "web_clipboard_copied": "Copied",
+  "web_clipboard_copy_failed": "This browser did not allow copying. Select the text and copy it yourself.",
+  "web_clipboard_unavailable": "PHD2's clipboard is not reachable."
 }

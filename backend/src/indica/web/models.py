@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pydantic import Field
+
 from ..console.models import ApiModel, Phd2AppState
 
 
@@ -10,3 +12,7 @@ class Phd2Status(ApiModel):
     """PHD2's AppState, or None when PHD2 does not answer on its port."""
     desktop: bool
     """Whether the PHD2 desktop (wayvnc) is reachable."""
+
+
+class ClipboardText(ApiModel):
+    text: str = Field(min_length=1, max_length=100_000)

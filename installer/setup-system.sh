@@ -37,7 +37,7 @@ put 644 "$sys/apt/astroberry.sources" /etc/apt/sources.list.d/astroberry.sources
 put 644 "$sys/apt/indica-astroberry.pref" /etc/apt/preferences.d/indica-astroberry
 
 step "Packages"
-pkgs="labwc chromium wlr-randr wlopm iw fonts-noto-cjk python3-venv wayvnc xwayland"
+pkgs="labwc chromium wlr-randr wlopm iw fonts-noto-cjk python3-venv wayvnc wl-clipboard xwayland"
 astro="indi-bin libindi1 indi-3rdparty-drivers gsc phd2"
 [ "$changed" = 1 ] && apt-get update
 # Install what is missing, or not at the version apt offers now (Astroberry's, by the pin).

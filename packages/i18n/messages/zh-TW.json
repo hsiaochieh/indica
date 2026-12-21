@@ -249,5 +249,15 @@
   "web_desktop_disconnected": "與 PHD2 桌面的連線已中斷。",
   "web_desktop_reconnect": "重新連線",
   "web_desktop_fullscreen": "全螢幕",
-  "web_desktop_exit_fullscreen": "結束全螢幕"
+  "web_desktop_exit_fullscreen": "結束全螢幕",
+  "web_clipboard": "剪貼簿",
+  "web_clipboard_to": "要貼到 PHD2 的文字",
+  "web_clipboard_to_hint": "先點選 PHD2 中的欄位，再貼到這裡。",
+  "web_clipboard_paste": "貼到 PHD2",
+  "web_clipboard_from": "在 PHD2 中複製或選取的文字",
+  "web_clipboard_empty": "尚無內容",
+  "web_clipboard_copy": "複製",
+  "web_clipboard_copied": "已複製",
+  "web_clipboard_copy_failed": "瀏覽器不允許複製。請自行選取文字並複製。",
+  "web_clipboard_unavailable": "無法使用 PHD2 的剪貼簿。"
 }
