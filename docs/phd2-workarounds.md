@@ -1,6 +1,6 @@
 # PHD2 workarounds (reference for Stage 2)
 
-> **Not built in Stage 1.** Stage 1 runs the official PHD2 on the Pi, driven by NINA and set up through its desktop GUI in the browser ([phd2.md](phd2.md)). This document records how a web app could control the **official, unmodified** PHD2 through its JSON-RPC API and work around the features that API lacks.
+> **Not built in Stage 1.** Stage 1 runs PHD2 on the Pi (Indica's build: upstream plus bug fixes, same API), driven by NINA and set up through its desktop GUI in the browser ([phd2.md](phd2.md)). This document records how a web app could control an **unmodified** PHD2 through its JSON-RPC API and work around the features that API lacks.
 >
 > It remains useful in Stage 2:
 > - Sections 5 (Guiding Assistant), 6.2 (drift alignment), 7 (live view) and 8 (coordination rules) describe behavior and maths that the Stage 2 web app reuses, whatever API it is built on.

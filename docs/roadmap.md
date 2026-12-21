@@ -4,10 +4,10 @@
 
 Goal: a single-command install that turns a Pi with a touchscreen into a box that:
 - runs INDI for all gear, and exposes it to NINA and other clients over Alpaca;
-- runs the **official, unmodified** PHD2 on the Pi, driven by NINA over port 4400 and set up through its own GUI in the browser ([phd2.md](phd2.md));
+- runs PHD2 on the Pi (Indica's build: upstream plus bug fixes, no new features), driven by NINA over port 4400 and set up through its own GUI in the browser ([phd2.md](phd2.md));
 - has a web app for INDI devices and the box itself, and a console on the touchscreen.
 
-The web app does **not** control PHD2 in Stage 1; it shows its status and embeds its desktop. That avoids all the workarounds around the official PHD2's API ([phd2-workarounds.md](phd2-workarounds.md)).
+The web app does **not** control PHD2 in Stage 1; it shows its status and embeds its desktop. That avoids all the workarounds PHD2's current API would need ([phd2-workarounds.md](phd2-workarounds.md)).
 
 ### Milestones
 
@@ -33,7 +33,7 @@ M3 and M4 can run in parallel once M1 is done.
 6. Hotspot and auto-fallback with the Pi 4 and Pi 5 Wi-Fi. *Pi 4: hotspot on/off and connected-device list done; auto-fallback not yet tried on hardware.*
 7. Memory use with everything running on a 2 GB board.
 8. `indipyclient`, or our own small INDI client.
-9. Pi OS's PHD2 and INDI packages: which drivers are missing, and whether `indi_alpaca_server` is included. *Done: Pi OS has no PHD2, and its INDI (1.9.9) has no Alpaca bridge; both come from Astroberry's repository, with all 3rd-party drivers ([install.md](install.md#where-phd2-and-indi-come-from)).*
+9. Pi OS's PHD2 and INDI packages: which drivers are missing, and whether `indi_alpaca_server` is included. *Done: Pi OS has no PHD2, and its INDI (1.9.9) has no Alpaca bridge; INDI comes from Astroberry's repository, with all 3rd-party drivers, and PHD2 is Indica's own build since 2026-12-21 ([install.md](install.md#where-phd2-and-indi-come-from)).*
 10. NINA against `indi_alpaca_server`: mount, camera, focuser, filter wheel, discovery; and whether a device (the guide camera) can be left out. *Pi 4, simulators, ConformU (`tools/alpaca-conform.py`): the bridge answers on 11111 and to discovery on UDP 32227, but is not ready for NINA. The camera does not connect through Alpaca and stays in Download after an image; the telescope lacks mandatory members (`CanFindHome`, `CanSetPark`, …) and answers "not implemented" with HTTP 400. INDI 2.2.5 (Astroberry) also serves no focuser and numbers devices across types (telescope 1, camera 2); 2.2.6 fixes those two. Filter wheels and domes are not bridged yet (planned upstream). NINA not tried yet.*
 11. NINA's PHD2 guider against PHD2 on the Pi (option A): connect, start/stop guiding, dither and settle, meridian flip, and connecting PHD2's equipment from NINA.
 12. PHD2 on a PC through Alpaca (option B): through ASCOM Platform on Windows, and with PHD2's own Alpaca drivers if the release includes them. Guiding over the Pi's hotspot at a realistic distance.
@@ -44,12 +44,12 @@ Stage 1 code is written so that Stage 2 can add PHD2 control without reworking i
 
 - The PHD2 client in the backend is a full JSON-RPC client from the start; Stage 1 only uses it for events.
 - The command queue design already allows a `phd2` target.
-- At connect time the backend probes PHD2's capabilities (an API-version or capabilities method; its absence means an official build). With an official build the web app keeps the Stage 1 behavior (status and desktop); with the Indica build it enables PHD2 control. Users can therefore stay on the official PHD2 after Stage 2.
+- At connect time the backend probes PHD2's capabilities (an API-version or capabilities method). Without it (an official PHD2, or Indica's Stage 1 build) the web app keeps the Stage 1 behavior (status and desktop); with it, PHD2 control is enabled. The version string does not decide this. Users can therefore run the official PHD2 after Stage 2.
 
 ## Stage 2: PHD2 in the web app and a lighter console
 
 Goals:
-- Full PHD2 control in the web app, built on APIs added to a customized PHD2 build, so phone-only guiding works without NINA.
+- Full PHD2 control in the web app, built on APIs added to Indica's PHD2 build, so phone-only guiding works without NINA.
 - Replace Chromium on the touchscreen with a lighter WPEPlatform launcher.
 
 ### PHD2 build: approach
@@ -61,7 +61,7 @@ Goals:
    4. An unattended mode: no modal dialogs, defaults taken and reported as events.
    5. A frame stream or in-memory preview method, for the live view.
    6. Dark library and defect map capture as API jobs with progress events.
-2. **Carry patches until merged.** Indica builds PHD2 from an official release tag plus its patch series in the same CI pipeline, and ships it as the `phd2` package with an Indica version suffix. Users can switch back to the unmodified build.
+2. **Carry patches until merged.** Indica builds PHD2 from its fork, a pinned commit of upstream's `master` plus the patch series, and ships it as the `phd2` package with an Indica version suffix. *In place since 2026-12-21, with bug fixes only (`packaging/phd2/`, [install.md](install.md#where-phd2-and-indi-come-from)); the build still has to move into CI.* Users can switch back to an official build.
 3. **Headless mode.** Longer term, the `phd2 --headless` design (no wx GUI initialized, `wxAppConsole` event loop) from the PHD2 headless plan. This removes the invisible display. It is a large refactor, so it only happens with buy-in from the PHD2 maintainers.
 
 ### PHD2 in the web app
@@ -106,12 +106,12 @@ Replace Chromium on the touchscreen with a small launcher of our own on WPE WebK
 
 | Topic | Decision |
 |---|---|
-| Guiding | PHD2 (INDI has no guider of its own; the internal guider belongs to KStars/Ekos). Stage 1: the official PHD2 on the Pi, driven by NINA (option A, default); PHD2 on the PC through Alpaca is also supported (option B) ([phd2.md](phd2.md)). PHD2 control in the web app is Stage 2. |
+| Guiding | PHD2 (INDI has no guider of its own; the internal guider belongs to KStars/Ekos). Stage 1: PHD2 on the Pi (Indica's build), driven by NINA (option A, default); PHD2 on the PC through Alpaca is also supported (option B) ([phd2.md](phd2.md)). PHD2 control in the web app is Stage 2. |
 | Gear | Everything through INDI. PHD2 on the Pi connects to INDI directly, not through Alpaca. |
 | Imaging scope | The web app does device control and single captures. Sequences, plate solving and plate-solve polar alignment come from external clients such as NINA, through INDI's Alpaca bridge (`indi_alpaca_server`) and PHD2's port 4400. |
 | PHD2 setup | Through PHD2's own GUI in the browser (noVNC to wayvnc on localhost, behind the web app login). |
 | Equipment profiles | Stage 1: INDI driver list + site ([architecture.md](architecture.md#equipment-profiles)). Stage 2 adds the generated PHD2 profile. |
-| PHD2 and INDI packages | Astroberry's apt repository (INDI's recommendation for Raspberry Pi OS); for releases, the tested `.deb` files are copied into the Indica apt repository ([install.md](install.md#where-phd2-and-indi-come-from)). |
+| PHD2 and INDI packages | INDI: Astroberry's apt repository (INDI's recommendation for Raspberry Pi OS). PHD2: Indica's own build from its fork, upstream's `master` plus bug fixes (since 2026-12-21; Astroberry's 2.6.14 before). For releases, the tested `.deb` files of both go into the Indica apt repository ([install.md](install.md#where-phd2-and-indi-come-from)). |
 | Supported OS | The current Raspberry Pi OS Lite (64-bit) release only. |
 | Versions | Pinned per Indica release; the console updates to a chosen release, with rollback ([install.md](install.md#releases-and-version-pinning)). |
 | Web app access | Open by default; optional password, set on the console only. |
@@ -121,7 +121,7 @@ Replace Chromium on the touchscreen with a small launcher of our own on WPE WebK
 | Languages | i18n from the start; English (source) and Traditional Chinese (zh-TW) in the first release ([tech-stack.md](tech-stack.md#internationalization)). |
 | Hosting | GitHub only: Pages for `install.sh` and the apt repository, Releases for release manifests and source archives ([install.md](install.md#hosting)). |
 | Name | **Working name: Indica** ("INDI hub providing Alpaca") for the development stage, chosen 2026-12-12. The final product name is decided later; not translated in the zh-TW interface. |
-| License | Apache-2.0 for Indica's own code. PHD2 patches (Stage 2) stay BSD-3-Clause, PHD2's license, so they can go upstream; packaged PHD2 and INDI keep their own licenses. |
+| License | Apache-2.0 for Indica's own code. PHD2 patches stay BSD-3-Clause, PHD2's license, so they can go upstream; packaged PHD2 and INDI keep their own licenses. |
 
 ## Open questions
 

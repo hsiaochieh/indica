@@ -21,7 +21,7 @@ This describes Stage 1. Stage 2 changes are listed in [roadmap.md](roadmap.md#st
  │ backup, reset       │        ▼              ▼             ▼              │ :4400   │
  └─────────────────────┘  ┌─────────────────────────┐  ┌──────────────────┐ │         │
                           │ labwc (headless)        │  │ indiserver       │ │         │
-                          │  PHD2 (official, GUI) ◄─┼──┼──────────────────┼─┘         │
+                          │  PHD2 (with its GUI)  ◄─┼──┼──────────────────┼─┘         │
                           │  wayvnc                 ├─►│ device drivers   │           │
                           └─────────────────────────┘  │ indi_alpaca_     │◄──────────┘
                                                        │   server         │
@@ -29,7 +29,7 @@ This describes Stage 1. Stage 2 changes are listed in [roadmap.md](roadmap.md#st
                                                               gear
 ```
 
-- **Guiding is PHD2**, the official release, running on the Pi and connected to the gear through INDI. Imaging clients such as NINA drive it over port 4400. (INDI itself has no guider; the internal guider people know from INDI setups belongs to KStars/Ekos.) Running PHD2 on the PC instead is also supported ([phd2.md](phd2.md#two-ways-to-guide)).
+- **Guiding is PHD2**, in Indica's own build (upstream plus bug fixes), running on the Pi and connected to the gear through INDI. Imaging clients such as NINA drive it over port 4400. (INDI itself has no guider; the internal guider people know from INDI setups belongs to KStars/Ekos.) Running PHD2 on the PC instead is also supported ([phd2.md](phd2.md#two-ways-to-guide)).
 - **All gear goes through INDI.** NINA and other Alpaca clients reach it through INDI's `indi_alpaca_server` driver.
 - **The web app controls INDI devices and the box.** For PHD2 it shows status and embeds PHD2's own desktop GUI (noVNC); full PHD2 control in the web app is Stage 2.
 
@@ -37,7 +37,7 @@ This describes Stage 1. Stage 2 changes are listed in [roadmap.md](roadmap.md#st
 
 | Component | What it is | Runs as |
 |---|---|---|
-| **PHD2** | Official release, unmodified. Normal GUI on an invisible display (`labwc` with the headless backend, PHD2 through Xwayland). Connects to the camera and mount through its INDI drivers. Driven by NINA (or similar) over port 4400; set up through the PHD2 desktop ([phd2.md](phd2.md)). | `indica-phd2.service` |
+| **PHD2** | Indica's build: upstream's `master` plus bug fixes ([install.md](install.md#where-phd2-and-indi-come-from)). Normal GUI on an invisible display (`labwc` with the headless backend, PHD2 through Xwayland). Connects to the camera and mount through its INDI drivers. Driven by NINA (or similar) over port 4400; set up through the PHD2 desktop ([phd2.md](phd2.md)). | `indica-phd2.service` |
 | **wayvnc** | VNC server for PHD2's invisible display, on `127.0.0.1` only. Reached from the browser through the web backend. | `indica-phd2-vnc.service` |
 | **INDI server** | Official release: `indiserver` plus the profile's drivers, controlled through a FIFO so drivers can be started and stopped at runtime. | `indica-indi.service` |
 | **Alpaca bridge** | INDI's `indi_alpaca_server` driver, running inside `indiserver`. Exposes the INDI devices as Alpaca devices, with Alpaca discovery, for NINA and other Alpaca clients. As of INDI 2.2.6 it serves mounts, cameras and focusers (2.2.5: mounts and cameras); filter wheels and domes are planned upstream. Its conformance problems are listed in [roadmap.md](roadmap.md#hardware-and-integration-checks-part-of-m1). | Part of `indica-indi` |

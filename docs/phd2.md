@@ -1,6 +1,6 @@
 # PHD2 in Stage 1
 
-In Stage 1 Indica runs the **official, unmodified PHD2** on the Pi, but does not control it from the web app. Guiding is driven by an imaging client such as NINA over PHD2's own JSON-RPC port, and PHD2 is set up through its normal desktop GUI, shown in the browser. Full PHD2 control in the web app comes in Stage 2, on top of a customized PHD2 build ([roadmap.md](roadmap.md#stage-2-phd2-in-the-web-app-and-a-lighter-console)).
+In Stage 1 Indica runs **its own build of PHD2** on the Pi: upstream's `master` plus bug fixes that upstream has not released, with the same GUI and API ([install.md](install.md#where-phd2-and-indi-come-from)). The web app does not control it. Guiding is driven by an imaging client such as NINA over PHD2's own JSON-RPC port, and PHD2 is set up through its normal desktop GUI, shown in the browser. Full PHD2 control in the web app comes in Stage 2, on top of APIs added to that build ([roadmap.md](roadmap.md#stage-2-phd2-in-the-web-app-and-a-lighter-console)).
 
 ## Two ways to guide
 
@@ -21,7 +21,9 @@ Users of option A should stop PHD2 on the Pi (or leave it disconnected from the 
 - **Display size:** the invisible display is set to a laptop-like size (for example 1280 × 800), so PHD2's windows and dialogs fit when viewed in the browser.
 - **Profiles:** PHD2 starts with its last-used profile. Its camera and mount must be PHD2's **INDI** drivers, pointing at the local INDI server (`localhost:7624`) and the device names of the active Indica equipment profile.
 - **Connecting gear:** PHD2 does not connect to the gear by itself at start-up. NINA (or the user, in the PHD2 desktop) connects it; NINA's PHD2 guider can ask PHD2 to connect its equipment.
-- **Instance:** one PHD2 instance (port 4400).
+- **Cameras:** through INDI only. Indica's build leaves out the camera vendors' SDKs, so ZWO, ToupTek, Ogma, SVBony and Player One cameras cannot be opened directly over USB.
+- **Instance:** one PHD2 instance (port 4400). The service removes PHD2's lock file (`/var/lib/indica/phd2.1`) before each start: one left by a power loss can stop PHD2 from starting ("PHD2 instance 1 is already running").
+- **Version:** PHD2 shows Indica's full version, for example `2.6.14dev1+indica2`. In the API's `Version` event the part after `2.6.14` is in `PHDSubver`.
 
 ## PHD2 desktop in the browser
 
@@ -65,10 +67,10 @@ PHD2 occasionally opens a modal dialog (for example on first run, or some connec
 
 ## What moves to Stage 2
 
-Everything that needed workarounds around the official PHD2 ([phd2-workarounds.md](phd2-workarounds.md)) is not built in Stage 1:
+Everything that needs workarounds with PHD2's current API ([phd2-workarounds.md](phd2-workarounds.md)) is not built in Stage 1:
 
 - PHD2 control, live view, guide graph and settings in the web app
 - PHD2 profiles generated from Indica equipment profiles
 - Dark library, Guiding Assistant and drift alignment in the web app
 
-In Stage 2 these are built on the APIs of the customized PHD2 build instead.
+In Stage 2 these are built on APIs added to Indica's PHD2 build instead.

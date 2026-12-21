@@ -2,7 +2,7 @@
 
 Turn a Raspberry Pi with a small touchscreen into a self-contained astrophotography guiding box:
 
-- **INDI** for all gear, and **PHD2** for autoguiding on the Pi, both from official releases.
+- **INDI** for all gear, from its official releases, and **PHD2** for autoguiding on the Pi: Indica's own build, which is upstream PHD2 plus bug fixes.
 - **NINA and other clients** use the box remotely: PHD2 on port 4400 for guiding, and all INDI gear over ASCOM Alpaca.
 - A **web app** for phones, tablets and laptops: control every INDI device, see PHD2's status and use PHD2's own GUI in the browser. Full PHD2 control in the web app comes in Stage 2.
 - A **console** on the Pi's touchscreen for health checks, Wi-Fi and hotspot, system controls and display settings.
@@ -33,7 +33,7 @@ curl -sSL https://<owner>.github.io/indica/install.sh | bash
 | [docs/tech-stack.md](docs/tech-stack.md) | Languages, UI frameworks and libraries for the web app, console and backend |
 | [docs/console-ui.md](docs/console-ui.md) | Console tabs and screen designs |
 | [docs/phd2.md](docs/phd2.md) | PHD2 in Stage 1: running on the Pi, driven by NINA, set up through its GUI in the browser |
-| [docs/phd2-workarounds.md](docs/phd2-workarounds.md) | Reference for Stage 2: controlling the official PHD2 from a web app, and workarounds for features without an API |
+| [docs/phd2-workarounds.md](docs/phd2-workarounds.md) | Reference for Stage 2: controlling an unmodified PHD2 from a web app, and workarounds for features without an API |
 
 ## Development
 
