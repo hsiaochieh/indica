@@ -1,7 +1,7 @@
 <script lang="ts">
   // PHD2's own GUI in the browser: noVNC, through the web backend's WebSocket proxy to wayvnc.
   import { onMount } from 'svelte';
-  import RFB from '@novnc/novnc';
+  import type RFB from '@novnc/novnc';
   import Maximize from '@lucide/svelte/icons/maximize';
   import Minimize from '@lucide/svelte/icons/minimize';
   import RefreshCw from '@lucide/svelte/icons/refresh-cw';
@@ -14,14 +14,25 @@
   let frame: HTMLDivElement;
   let screen: HTMLDivElement;
   let rfb: RFB | undefined;
+  let mounted = false;
   let status = $state<'connecting' | 'connected' | 'disconnected'>('connecting');
   let fullscreen = $state(false);
 
-  function connect() {
+  async function connect() {
     rfb?.disconnect();
     status = 'connecting';
+    // Loaded here, not with the page: noVNC uses top-level await, and Safari runs modules that
+    // import such a module too early ("… is not a function"), which broke the whole page.
+    let NoVnc: typeof RFB;
+    try {
+      NoVnc = (await import('@novnc/novnc')).default;
+    } catch {
+      status = 'disconnected';
+      return;
+    }
+    if (!mounted) return;
     const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
-    const client = new RFB(screen, `${scheme}://${location.host}/api/phd2/desktop`, {
+    const client = new NoVnc(screen, `${scheme}://${location.host}/api/phd2/desktop`, {
       wsProtocols: ['binary'],
     });
     client.scaleViewport = true; // fit PHD2's display into the page, on phones too
@@ -40,11 +51,13 @@
   }
 
   onMount(() => {
-    connect();
+    mounted = true;
+    void connect();
     const onFullscreen = () => (fullscreen = document.fullscreenElement === frame);
     document.addEventListener('fullscreenchange', onFullscreen);
     return () => {
       document.removeEventListener('fullscreenchange', onFullscreen);
+      mounted = false;
       const client = rfb;
       rfb = undefined;
       client?.disconnect();
