@@ -2,11 +2,19 @@
 <!-- labwc configuration for PHD2's invisible display (indica-phd2.service).
      Installed to /etc/indica/labwc-phd2/rc.xml. See labwc-config(5).
      labwc rather than cage: it draws title bars with a close button on every PHD2 window
-     (some PHD2 dialogs have no Cancel button), and windows can be moved. -->
+     (some PHD2 dialogs have no Cancel button), and windows can be moved. Windows cannot be
+     minimized: nothing here could restore them. -->
 <labwc_config>
   <core>
     <decoration>server</decoration>
   </core>
+  <theme>
+    <titlebar>
+      <!-- No minimize button: this display has no taskbar or window list, so a minimized PHD2
+           window could not be brought back. The window menu (menu.xml) has no Minimize either. -->
+      <layout>icon:max,close</layout>
+    </titlebar>
+  </theme>
   <placement>
     <policy>center</policy>
   </placement>

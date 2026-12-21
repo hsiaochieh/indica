@@ -1,5 +1,19 @@
 <?xml version="1.0"?>
-<!-- No desktop menu on PHD2's display: nothing to launch, and no "Exit" to close the session. -->
+<!-- Menus on PHD2's display (indica-phd2.service), installed to /etc/indica/labwc-phd2/menu.xml.
+     No desktop menu: nothing to launch, and no "Exit" to close the session.
+     The window menu (right-click on a title bar) has no Minimize: this display has no taskbar or
+     window list to bring a minimized window back. -->
 <openbox_menu>
   <menu id="root-menu" label="" />
+  <menu id="client-menu">
+    <item label="Maximize">
+      <action name="ToggleMaximize" />
+    </item>
+    <item label="Move">
+      <action name="Move" />
+    </item>
+    <item label="Close">
+      <action name="Close" />
+    </item>
+  </menu>
 </openbox_menu>
