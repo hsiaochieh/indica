@@ -51,6 +51,10 @@ docker run --rm --platform linux/arm64 \
       git fetch -q --depth 1 "$PHD2_REPO" "$PHD2_REF" && git checkout -q FETCH_HEAD
     fi
     cd /build/phd2
+    # PHD2 updates debian/ at releases; on master it may still list README.txt, renamed README.md.
+    if [ ! -e README.txt ] && grep -qx README.txt debian/docs; then
+      sed -i "s/^README.txt$/README.md/" debian/docs
+    fi
     apt-get build-dep -y -qq --no-install-recommends . >/dev/null
 
     note="Indica build of $PHD2_REPO at $PHD2_REF."
