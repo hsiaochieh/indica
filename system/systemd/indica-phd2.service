@@ -25,6 +25,11 @@ Environment=GDK_BACKEND=x11
 Environment=LANG=C.UTF-8
 # Display size: INDICA_PHD2_SIZE (default 1280x800).
 EnvironmentFile=-/etc/indica/phd2.conf
+# PHD2's single-instance lock holds its process id, and stays behind when PHD2 is killed or the Pi
+# loses power. After a reboot that id can belong to another of this user's processes, and PHD2 then
+# refuses to start ("PHD2 instance 1 is already running"). systemd runs only one PHD2, so any lock
+# here is stale.
+ExecStartPre=/bin/rm -f /var/lib/indica/phd2.1
 # --session: labwc exits when PHD2 exits, so systemd restarts both.
 ExecStart=/usr/bin/labwc --config-dir /etc/indica/labwc-phd2 --session /usr/lib/indica/phd2-session
 # always: labwc --session exits cleanly (status 0) even when PHD2 crashes.
