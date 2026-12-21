@@ -55,6 +55,16 @@ docker run --rm --platform linux/arm64 \
     if [ ! -e README.txt ] && grep -qx README.txt debian/docs; then
       sed -i "s/^README.txt$/README.md/" debian/docs
     fi
+    # Show the full version in PHD2 itself too (title bar, About, logs, the API Version event), not
+    # only on the package. PHD2_VERSION must extend the version in the source.
+    base=$(sed -n "s/^#define PHDVERSION _T(\"\(.*\)\").*/\1/p" src/phd.h)
+    sub=$(sed -n "s/^#define PHDSUBVER _T(\"\(.*\)\").*/\1/p" src/phd.h)
+    case "$base$sub" in "") echo "no version found in src/phd.h" >&2; exit 1 ;; esac
+    case "$PHD2_VERSION" in
+      "$base$sub"|"$base$sub+"*) ;;
+      *) echo "PHD2_VERSION $PHD2_VERSION does not match the source, $base$sub" >&2; exit 1 ;;
+    esac
+    sed -i "s/^#define PHDSUBVER .*/#define PHDSUBVER _T(\"${PHD2_VERSION#"$base"}\")/" src/phd.h
     apt-get build-dep -y -qq --no-install-recommends . >/dev/null
 
     note="Indica build of $PHD2_REPO at $PHD2_REF."

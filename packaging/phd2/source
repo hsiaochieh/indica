@@ -5,4 +5,4 @@
 # Bump PHD2_VERSION with every change: <PHD2's version on master>+indica<n>.
 PHD2_REPO=https://github.com/hsiaochieh/phd2.git
 PHD2_REF=98659bb2a0e4c6237a6d7c4028b357becdfdac11   # indica: master 9174a180 + 2 fixes
-PHD2_VERSION=2.6.14dev1+indica1
+PHD2_VERSION=2.6.14dev1+indica2
