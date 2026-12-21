@@ -3,8 +3,9 @@
 #
 #   sudo sh installer/setup-system.sh [--dev] <stage-dir>
 #
-# <stage-dir> holds backend/ (Python package), console/ and web/ (UI builds) and system/.
-# INDI, its 3rd-party drivers, PHD2 and the GSC catalog come from Astroberry's apt repository
+# <stage-dir> holds backend/ (Python package), console/ and web/ (UI builds), system/ and
+# packages/ (Indica's PHD2 build: one phd2_*.deb from packaging/phd2/build.sh).
+# INDI, its 3rd-party drivers and the GSC catalog come from Astroberry's apt repository
 # (system/apt/), as INDI recommends for Raspberry Pi OS.
 # Until the .deb packages exist, this does what they and install.sh will do (docs/install.md,
 # steps 4 and 7): the indica user and its permissions, the backend in /opt/indica, the console UI
@@ -22,6 +23,10 @@ for d in backend console web system; do
   [ -d "$stage/$d" ] || { echo "missing $stage/$d" >&2; exit 1; }
 done
 sys="$stage/system"
+# Exactly one PHD2 package, so there is no doubt about which version gets installed.
+set -- "$stage"/packages/phd2_*.deb
+[ $# = 1 ] && [ -f "$1" ] || { echo "need exactly one $stage/packages/phd2_*.deb" >&2; exit 1; }
+phd2_deb="$1"
 
 step() { echo "==> $*"; }
 
@@ -38,7 +43,7 @@ put 644 "$sys/apt/indica-astroberry.pref" /etc/apt/preferences.d/indica-astrober
 
 step "Packages"
 pkgs="labwc chromium wlr-randr wlopm iw fonts-noto-cjk python3-venv wayvnc wl-clipboard xwayland"
-astro="indi-bin libindi1 indi-3rdparty-drivers gsc phd2"
+astro="indi-bin libindi1 indi-3rdparty-drivers gsc"
 [ "$changed" = 1 ] && apt-get update
 # Install what is missing, or not at the version apt offers now (Astroberry's, by the pin).
 todo=""
@@ -54,6 +59,10 @@ if [ -n "$todo" ]; then
   [ "$changed" = 1 ] || apt-get update
   # shellcheck disable=SC2086
   DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades $todo
+fi
+# Indica's PHD2, after INDI (it needs Astroberry's libindi1).
+if [ "$(dpkg-query -W -f='${Version}' phd2 2>/dev/null || true)" != "$(dpkg-deb -f "$phd2_deb" Version)" ]; then
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades "$phd2_deb"
 fi
 
 step "User indica"

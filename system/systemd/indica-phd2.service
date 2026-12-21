@@ -1,4 +1,4 @@
-# PHD2, the official release with its normal GUI, on an invisible display: labwc with wlroots'
+# PHD2 (Indica's build, packaging/phd2) with its normal GUI, on an invisible display: labwc with wlroots'
 # headless backend, PHD2 as an X11 app through labwc's Xwayland. NINA and other clients drive it on port 4400; people see and use its GUI
 # through wayvnc (indica-phd2-vnc.service). See docs/phd2.md.
 [Unit]

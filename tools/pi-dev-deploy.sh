@@ -4,7 +4,8 @@
 #   tools/pi-dev-deploy.sh hct@192.168.1.104
 #
 # Builds the console UI (in the dev container), copies it with the backend and system/ to
-# ~/indica-stage on the Pi, then runs installer/setup-system.sh there with sudo (asks for the
+# ~/indica-stage on the Pi, with Indica's PHD2 package (built first if packaging/out does not have
+# the version in packaging/phd2/source), then runs installer/setup-system.sh there with sudo (asks for the
 # password): the real services under the indica user, as the installer will set them up.
 # Chromium's DevTools port is turned on (tools/pi-kiosk-probe.py).
 #
@@ -19,14 +20,22 @@ cd "$repo"
 echo "==> Building the console and web UIs"
 docker compose run --rm dev sh -c "pnpm --filter @indica/console build && pnpm --filter @indica/web build" >/dev/null
 
+# shellcheck source=packaging/phd2/source
+. packaging/phd2/source
+phd2_deb="packaging/out/phd2_${PHD2_VERSION}_arm64.deb"
+[ -f "$phd2_deb" ] || packaging/phd2/build.sh
+
 echo "==> Copying to $target:~/indica-stage"
-ssh "$target" 'mkdir -p ~/indica-stage'
+ssh "$target" 'mkdir -p ~/indica-stage/packages'
 rsync -a --delete --exclude .venv --exclude __pycache__ --exclude .pytest_cache --exclude .ruff_cache \
   backend/ "$target:indica-stage/backend/"
 rsync -a --delete apps/console/build/ "$target:indica-stage/console/"
 rsync -a --delete apps/web/build/ "$target:indica-stage/web/"
 rsync -a --delete system/ "$target:indica-stage/system/"
 rsync -a --delete installer/ "$target:indica-stage/installer/"
+# Only this version: remove earlier ones.
+rsync -a --delete --include="$(basename "$phd2_deb")" --exclude='*' --delete-excluded \
+  packaging/out/ "$target:indica-stage/packages/"
 
 echo "==> Removing the earlier development harness (if present)"
 ssh "$target" sh -s <<'REMOTE'
